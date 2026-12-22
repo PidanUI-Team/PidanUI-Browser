@@ -153,7 +153,7 @@ onMounted(load);
           <span class="grow">下载记录</span><span class="tag">已下载的文件不删</span>
         </label>
       </div>
-      <div class="actions" style="padding-top: 12px">
+      <div class="actions clear-actions">
         <button class="btn primary" @click="clearData">{{ clearLabel }}</button>
       </div>
     </div>
@@ -199,3 +199,37 @@ onMounted(load);
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.stat {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+
+  b {
+    display: block;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+
+  span {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-dim);
+    font-size: 11.5px;
+  }
+}
+.clear-actions {
+  padding-top: 12px;
+}
+</style>

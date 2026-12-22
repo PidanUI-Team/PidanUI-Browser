@@ -1,6 +1,5 @@
 import { createApp, defineComponent, h, type Component } from 'vue';
-import '../styles/tailwind.css';
-import './pages.css';
+import '../styles/global.scss';
 import UiDialog from '@/components/UiDialog.vue';
 import { applyThemeVars } from '@/composables/useThemeVars';
 import NewtabView from './views/NewtabView.vue';

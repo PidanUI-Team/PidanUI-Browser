@@ -156,10 +156,10 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="section" style="margin-top: 22px">
+    <div class="section store-section">
       <h2>扩展商店</h2>
       <div class="card">
-        <div class="store-row flex flex-wrap gap-2.5">
+        <div class="store-row">
           <div class="store-btn" @click="openStore('chrome')">
             <span class="dot"></span>Chrome 应用商店
           </div>
@@ -181,7 +181,7 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="section" style="margin-top: 20px">
+    <div class="section directory-section">
       <h2>扩展目录</h2>
       <div class="card">
         <div class="row">
@@ -194,14 +194,18 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <p class="hint" style="margin-top: 14px">
+    <p class="hint footer-hint">
       商店自带的「添加至 Chrome / 获取」按钮依赖 Chromium
       的安装通道，套壳浏览器里点不动，所以用上面的 ID / 拖包方式装。MV2 扩展基本可用，MV3 部分可用。
     </p>
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+
 .store-row {
   display: flex;
   gap: 10px;
@@ -289,5 +293,14 @@ onUnmounted(() => {
 }
 .status.ok {
   color: #2f9e5f;
+}
+.store-section {
+  margin-top: 22px;
+}
+.directory-section {
+  margin-top: 20px;
+}
+.footer-hint {
+  margin-top: 14px;
 }
 </style>

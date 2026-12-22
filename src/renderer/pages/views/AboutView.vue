@@ -144,19 +144,10 @@ onUnmounted(stopPolling);
     <div class="crumb"><a href="pidan://settings/">← 设置</a><span>关于</span></div>
 
     <div class="head">
-      <div class="flex items-center gap-3.5">
-        <img
-          src="/asset/logo/logo.webp"
-          alt=""
-          style="
-            width: 52px;
-            height: 52px;
-            border-radius: 16px;
-            box-shadow: 0 6px 16px rgba(74, 63, 53, 0.18);
-          "
-        />
+      <div class="brand-head">
+        <img class="brand-logo" src="/asset/logo/logo.webp" alt="" />
         <div>
-          <h1 style="margin: 0">PidanUI Browser</h1>
+          <h1>PidanUI Browser</h1>
           <p class="hint">版本 {{ about.app }} · {{ about.platform }}</p>
         </div>
       </div>
@@ -198,7 +189,7 @@ onUnmounted(stopPolling);
           <button class="btn" @click="openRepo">打开仓库</button>
         </div>
       </div>
-      <div class="note" style="margin-top: 12px">
+      <div class="note note-spaced">
         不做代码签名（Windows 弹蓝色 SmartScreen 提示，点「更多信息 → 仍要运行」即可）。
         点「下载并安装」会自动挑最快的加速镜像下载安装包，下完静默覆盖安装，用户数据不丢。
       </div>
@@ -210,7 +201,7 @@ onUnmounted(stopPolling);
         <div class="row">
           <div class="grow">
             <div class="name">用户数据目录</div>
-            <div class="meta" style="word-break: break-all">{{ about.userData }}</div>
+            <div class="meta break-all">{{ about.userData }}</div>
           </div>
           <button class="btn" @click="openData">打开</button>
         </div>
@@ -249,3 +240,27 @@ onUnmounted(stopPolling);
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+.brand-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .brand-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(74, 63, 53, 0.18);
+  }
+}
+.note-spaced {
+  margin-top: 12px;
+}
+.break-all {
+  word-break: break-all;
+}
+</style>

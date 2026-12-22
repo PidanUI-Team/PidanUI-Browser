@@ -103,7 +103,7 @@ onMounted(async () => {
         <h1>主题与外观</h1>
         <p class="hint">改完立刻生效，外壳和内部页面一起变</p>
       </div>
-      <div class="flex gap-2">
+      <div class="head-actions">
         <button class="btn" @click="reset">恢复默认</button>
         <button class="btn primary" @click="save">{{ saved ? '已保存' : '保存' }}</button>
       </div>
@@ -218,11 +218,9 @@ onMounted(async () => {
           </div>
           <button class="switch" :class="{ on: motionOn }" @click="motionOn = !motionOn"></button>
         </div>
-        <div class="row" style="display: block">
+        <div class="row mascot-row">
           <div class="name">主页蛋仔</div>
-          <div class="meta" style="margin-bottom: 10px">
-            选一只放在新标签页，开页会跳进来，走的时候会跳走
-          </div>
+          <div class="meta mascot-hint">选一只放在新标签页，开页会跳进来，走的时候会跳走</div>
           <div class="mascot-pick">
             <button
               v-for="id in draft.home.list || ['egg-a', 'egg-b', 'egg-c', 'egg-d']"
@@ -241,20 +239,12 @@ onMounted(async () => {
 
     <div class="section">
       <h2>预览</h2>
-      <div class="card" style="padding: 18px">
-        <div class="flex items-center gap-2.5">
-          <div
-            style="
-              width: 40px;
-              height: 40px;
-              border-radius: 14px;
-              background: var(--primary);
-              box-shadow: 0 6px 14px rgba(74, 63, 53, 0.16);
-            "
-          ></div>
-          <div class="flex-1">
+      <div class="card preview-card">
+        <div class="preview-row">
+          <div class="preview-swatch"></div>
+          <div class="grow">
             <div class="name">这就是主色的样子</div>
-            <div class="bar" style="width: 100%"><i style="width: 62%"></i></div>
+            <div class="bar preview-bar"><i></i></div>
           </div>
           <span class="tag ok">正常</span>
         </div>
@@ -262,3 +252,95 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.swatch {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(74, 63, 53, 0.16);
+  cursor: pointer;
+  transition: transform 140ms var(--spring);
+
+  &:hover {
+    transform: scale(1.1);
+  }
+  &.on {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+}
+.mascot-row {
+  display: block;
+}
+.mascot-hint {
+  margin-bottom: 10px;
+}
+.mascot-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mascot-chip {
+  width: 66px;
+  height: 66px;
+  padding: 5px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(74, 63, 53, 0.08);
+  cursor: pointer;
+  transition:
+    transform 180ms var(--spring),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+  &.on {
+    border-color: var(--primary);
+    background: #fffdf6;
+    box-shadow: 0 8px 18px rgba(245, 197, 24, 0.28);
+    transform: translateY(-2px);
+  }
+}
+.preview-card {
+  padding: 18px;
+}
+.preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.preview-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--primary);
+  box-shadow: 0 6px 14px rgba(74, 63, 53, 0.16);
+}
+.preview-bar {
+  width: 100%;
+
+  i {
+    width: 62%;
+  }
+}
+</style>

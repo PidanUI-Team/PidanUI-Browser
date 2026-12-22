@@ -194,6 +194,7 @@ export function createWindow(opts: { incognito?: boolean; startUrl?: string } = 
   rec.tabs.changed = () => scheduleState(rec);
 
   win.once('ready-to-show', () => {
+    rec.tabs?.raise();
     // 自动化测试（截图/执行 JS）时把窗口挪到屏幕外面、只 showInactive：
     // 不抢焦点也不挡人，但窗口算"可见"，WebContentsView 才能截到图
     const testing =
@@ -243,7 +244,10 @@ export function createWindow(opts: { incognito?: boolean; startUrl?: string } = 
     }
   });
 
-  win.webContents.on('did-finish-load', () => scheduleState(rec));
+  win.webContents.on('did-finish-load', () => {
+    rec.tabs?.raise();
+    scheduleState(rec);
+  });
   debug.logConsole(win.webContents, incognito ? 'shell-incog' : 'shell');
 
   const home = settings.getSetting('homepage') || 'pidan://newtab';

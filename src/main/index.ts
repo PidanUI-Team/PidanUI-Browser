@@ -186,6 +186,10 @@ async function boot(): Promise<void> {
               loading: wc.isLoading(),
               crashed: wc.isCrashed(),
               views: w ? w.contentView.children.length : 0,
+              viewVisible: tabs.active.view.getVisible(),
+              viewTopmost:
+                !!w &&
+                w.contentView.children[w.contentView.children.length - 1] === tabs.active.view,
               bounds: tabs.active.view.getBounds(),
             }),
           );

@@ -52,3 +52,73 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+
+:global(body.error-page) {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background:
+    radial-gradient(600px 320px at 50% 0%, rgba(255, 182, 193, 0.3) 0%, rgba(255, 253, 245, 0) 70%),
+    var(--cream);
+}
+
+.err {
+  width: min(520px, 86vw);
+  text-align: center;
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: 21px;
+  }
+
+  p {
+    margin: 0 0 6px;
+    color: var(--text-dim);
+    font-size: 12.5px;
+    word-break: break-all;
+  }
+
+  .actions {
+    justify-content: center;
+    margin-top: 22px;
+
+    .btn {
+      height: 36px;
+      padding: 0 20px;
+      border: 1px solid rgba(214, 178, 40, 0.55);
+      border-radius: 999px;
+      background: #fffdf5;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(196, 150, 0, 0.14);
+
+      &:hover {
+        box-shadow: 0 7px 16px rgba(196, 150, 0, 0.22);
+        transform: translateY(-2px);
+      }
+
+      &:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      &.primary {
+        border-color: #e8b423;
+        background: linear-gradient(180deg, #ffd95c 0%, #f5c518 100%);
+      }
+    }
+  }
+}
+
+.err-mascot {
+  width: 132px;
+  height: 132px;
+  margin: 0 auto 8px;
+}
+</style>

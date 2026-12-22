@@ -156,7 +156,7 @@ onMounted(boot);
         <h1>密码库</h1>
         <p class="hint">本地加密，主密码不上传，忘了就真的打不开</p>
       </div>
-      <div v-if="mode === 'list'" class="flex gap-2">
+      <div v-if="mode === 'list'" class="head-actions">
         <button class="btn" @click="lockVault">锁定</button>
         <button class="btn primary" @click="openForm()">新增条目</button>
       </div>
@@ -174,24 +174,22 @@ onMounted(boot);
       <h2>第一次使用</h2>
       <div class="card">
         <div class="lockpad">
-          <div class="big"><img src="/icon/egg" alt="" style="width: 38px; height: 38px" /></div>
+          <div class="big"><img class="egg-icon" src="/icon/egg" alt="" /></div>
           <div class="grow">
             <div class="name">给密码库设一个主密码</div>
             <div class="meta">至少 6 位，建议长一点</div>
           </div>
           <input
             v-model="newMaster"
-            class="field"
+            class="field master-field"
             type="password"
             placeholder="主密码"
-            style="width: 200px"
           />
           <input
             v-model="newMaster2"
-            class="field"
+            class="field master-field"
             type="password"
             placeholder="再输一次"
-            style="width: 200px"
             @keydown.enter="createVault"
           />
           <button class="btn primary" @click="createVault">创建</button>
@@ -204,17 +202,16 @@ onMounted(boot);
       <h2>已上锁</h2>
       <div class="card">
         <div class="lockpad">
-          <div class="big"><img src="/icon/lock" alt="" style="width: 34px; height: 34px" /></div>
+          <div class="big"><img class="lock-icon" src="/icon/lock" alt="" /></div>
           <div class="grow">
             <div class="name">输入主密码解锁</div>
             <div class="meta">{{ unlockMeta }}</div>
           </div>
           <input
             v-model="master"
-            class="field"
+            class="field unlock-field"
             type="password"
             placeholder="主密码"
-            style="width: 220px"
             @keydown.enter="unlockVault"
           />
           <button class="btn primary" @click="unlockVault">解锁</button>
@@ -293,3 +290,43 @@ onMounted(boot);
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+.lockpad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 18px;
+
+  .big {
+    font-size: 34px;
+    line-height: 1;
+
+    .egg-icon {
+      width: 38px;
+      height: 38px;
+    }
+    .lock-icon {
+      width: 34px;
+      height: 34px;
+    }
+  }
+}
+.master-field {
+  width: 200px;
+}
+.unlock-field {
+  width: 220px;
+}
+.pwlist .item {
+  cursor: default;
+}
+.pwmask {
+  color: var(--text-dim);
+  font-family: 'Consolas', monospace;
+  letter-spacing: 2px;
+}
+</style>

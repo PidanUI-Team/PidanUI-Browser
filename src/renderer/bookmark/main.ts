@@ -1,6 +1,5 @@
 import { createApp } from 'vue';
-import '../styles/tailwind.css';
-import './bookmark.css';
+import '../styles/global.scss';
 import BookmarkApp from './BookmarkApp.vue';
 
 createApp(BookmarkApp).mount('#app');

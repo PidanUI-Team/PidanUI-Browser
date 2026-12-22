@@ -105,7 +105,7 @@ onMounted(async () => {
             <div class="name">主页</div>
             <div class="meta">点主页按钮、开新窗口时打开</div>
           </div>
-          <input v-model="settings.homepage" class="field" style="width: 240px" />
+          <input v-model="settings.homepage" class="field homepage-field" />
         </div>
         <div class="row">
           <div class="grow">
@@ -162,7 +162,7 @@ onMounted(async () => {
             <div class="name">休眠等待时间</div>
             <div class="meta">播着声音的标签不会休眠</div>
           </div>
-          <select v-model="sleepMinutes" class="field" style="width: 130px">
+          <select v-model="sleepMinutes" class="field sleep-field">
             <option value="1">1 分钟</option>
             <option value="5">5 分钟</option>
             <option value="15">15 分钟</option>
@@ -189,15 +189,14 @@ onMounted(async () => {
           <input
             v-if="!sync?.user"
             v-model="accInput"
-            class="field"
+            class="field account-field"
             placeholder="起个昵称"
-            style="width: 150px"
           />
           <button v-if="!sync?.user" class="btn" @click="login">登录</button>
           <button v-else class="btn ghost" @click="logout">退出</button>
         </div>
       </div>
-      <div class="note" style="margin-top: 12px">
+      <div class="note note-spaced">
         现在是 <b>LocalSync</b>：昵称、书签同步逻辑都在本机跑，接口形状和云端一模一样。以后要换成
         Cloudflare Workers，只需在 <code>src/main/sync/</code> 里换上 CloudSync 实现，不用动界面。
       </div>
@@ -205,9 +204,30 @@ onMounted(async () => {
 
     <div class="section">
       <h2>保存</h2>
-      <div class="actions" style="padding: 0">
+      <div class="actions actions-flush">
         <button class="btn primary" @click="save">{{ saved ? '已保存' : '保存设置' }}</button>
       </div>
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+.homepage-field {
+  width: 240px;
+}
+.sleep-field {
+  width: 130px;
+}
+.account-field {
+  width: 150px;
+}
+.note-spaced {
+  margin-top: 12px;
+}
+.actions-flush {
+  padding: 0;
+}
+</style>

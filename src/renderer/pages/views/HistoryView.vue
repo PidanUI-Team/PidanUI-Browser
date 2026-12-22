@@ -91,3 +91,9 @@ onMounted(load);
     </template>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+</style>

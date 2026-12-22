@@ -1,0 +1,71 @@
+// 全应用共享的默认主题变量与文档重置。组件外观一律下沉到 scoped Sass。
+:root {
+  --primary: #ffe168;
+  --primary-deep: #f5c518;
+  --pink: #ffb6c1;
+  --blue: #8fd3f4;
+  --mint: #a8e6cf;
+  --cream: #fffdf5;
+  --surface: #ffffff;
+  --surface-alt: #fff8e1;
+  --line: #f0e6d2;
+  --text: #4a3f35;
+  --text-dim: #9a8f86;
+  --danger: #ff7a7a;
+
+  --r-window: 16px;
+  --r-tab: 12px;
+  --r-control: 14px;
+  --r-card: 18px;
+  --pill: 999px;
+
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 140ms;
+  --hover: 1.06;
+
+  --chrome-h: 116px;
+  --inset: 8px;
+  --side-w: 0px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--cream);
+  color: var(--text);
+  font-family:
+    'Microsoft YaHei UI',
+    'PingFang SC',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13.5px;
+}
+
+body {
+  overflow: auto;
+}
+
+a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  pointer-events: none;
+}
+
+// 内部页用一个透明挂载层把页面根节点直接交给 body 布局。
+#app > .contents {
+  display: contents;
+}

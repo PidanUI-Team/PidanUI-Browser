@@ -102,3 +102,96 @@ onUnmounted(() => {
     </template>
   </div>
 </template>
+
+<style lang="scss" scoped>
+:global(html),
+:global(body) {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:global(#app) {
+  height: 100%;
+}
+
+.panel {
+  position: absolute;
+  inset: 8px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid rgba(240, 230, 210, 0.9);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.mrow {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border-radius: 9px;
+  cursor: default;
+  white-space: nowrap;
+}
+
+.mrow:hover,
+.mrow.on {
+  background: var(--surface-alt);
+}
+
+.mrow.disabled {
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+.mrow.danger {
+  color: #c9484f;
+}
+
+.mrow.danger:hover {
+  background: rgba(255, 182, 193, 0.28);
+}
+
+.mslot {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  display: grid;
+  place-items: center;
+  opacity: 0.72;
+}
+
+.mslot img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.mlabel {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.maccel {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.2px;
+}
+
+.mcheck {
+  font-size: 11px;
+  color: var(--primary-deep);
+}
+
+.msep {
+  height: 1px;
+  margin: 5px 10px;
+  background: var(--line);
+}
+</style>

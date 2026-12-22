@@ -48,12 +48,12 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc, true));
 </script>
 
 <template>
-  <span ref="wrapRef" class="relative inline-block">
+  <span ref="wrapRef" class="color-picker">
     <button type="button" class="ucolor" @click="toggle">
       <span class="ucolor-swatch" :style="{ background: modelValue }"></span>
       <span class="ucolor-hex">{{ modelValue.toUpperCase() }}</span>
     </button>
-    <div v-if="open" class="umenu upop" style="position: absolute; top: 40px; right: 0">
+    <div v-if="open" class="umenu upop">
       <div class="ugrid">
         <button
           v-for="c in SWATCHES"
@@ -71,3 +71,15 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc, true));
     </div>
   </span>
 </template>
+
+<style lang="scss" scoped>
+@use '../styles/page' as page;
+
+@include page.shared;
+@include page.color-picker;
+
+.color-picker {
+  position: relative;
+  display: inline-block;
+}
+</style>

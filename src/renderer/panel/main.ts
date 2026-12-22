@@ -1,6 +1,5 @@
 import { createApp } from 'vue';
-import '../styles/tailwind.css';
-import './panel.css';
+import '../styles/global.scss';
 import PanelApp from './PanelApp.vue';
 
 createApp(PanelApp).mount('#app');

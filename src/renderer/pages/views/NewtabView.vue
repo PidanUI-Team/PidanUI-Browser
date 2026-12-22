@@ -88,7 +88,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="nt mx-auto text-center">
+  <div class="nt">
     <MascotEgg ref="mascotRef" :mascot-id="mascotId" />
     <h1>{{ title }}</h1>
 
@@ -120,3 +120,127 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+:global(body.newtab) {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background:
+    radial-gradient(
+      680px 320px at 50% -10%,
+      rgba(255, 225, 104, 0.55) 0%,
+      rgba(255, 253, 245, 0) 70%
+    ),
+    radial-gradient(
+      520px 300px at 88% 108%,
+      rgba(255, 182, 193, 0.35) 0%,
+      rgba(255, 253, 245, 0) 70%
+    ),
+    var(--cream);
+}
+
+.nt {
+  width: min(720px, 88vw);
+  padding-bottom: 6vh;
+  text-align: center;
+
+  h1 {
+    margin: 0 0 20px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+}
+
+.searchbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgba(74, 63, 53, 0.07);
+  transition:
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    transform 160ms var(--spring);
+
+  &:focus-within {
+    border-color: var(--primary-deep);
+    box-shadow: 0 8px 26px rgba(245, 197, 24, 0.26);
+    transform: translateY(-1px);
+  }
+
+  img {
+    width: 16px;
+    height: 16px;
+    opacity: 0.45;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px;
+  border-radius: var(--r-card);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    transform 160ms var(--spring);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.75);
+    transform: translateY(-2px);
+  }
+
+  .ico {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 15px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 6px 14px rgba(74, 63, 53, 0.14);
+  }
+
+  .lbl {
+    max-width: 84px;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+</style>

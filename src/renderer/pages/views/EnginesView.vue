@@ -128,7 +128,7 @@ onMounted(async () => {
           <button class="btn sm" @click="del(id)">删除</button>
         </div>
       </div>
-      <div class="note" style="margin-top: 12px">
+      <div class="note note-spaced">
         模板里的 <b>%s</b> 会被替换成搜索词。比如 <code>https://www.bing.com/search?q=%s</code>。
         支持 <code>{query}</code> 写法但推荐用 %s。
       </div>
@@ -152,3 +152,12 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
+<style lang="scss" scoped>
+@use '../../styles/page' as page;
+
+@include page.shared;
+.note-spaced {
+  margin-top: 12px;
+}
+</style>

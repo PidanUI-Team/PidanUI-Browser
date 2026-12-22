@@ -1,7 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'electron-vite';
 import vue from '@vitejs/plugin-vue';
-import tailwindcss from '@tailwindcss/vite';
 
 const sharedAlias = {
   '@shared': resolve(__dirname, 'src/shared'),
@@ -51,7 +50,7 @@ export default defineConfig({
     base: '/',
     resolve: { alias: sharedAlias },
     // 图标 / 素材由 pidan:// 协议动态提供，禁止 Vue 把静态 src 当构建期资源去解析
-    plugins: [vue({ template: { transformAssetUrls: false } }), tailwindcss()],
+    plugins: [vue({ template: { transformAssetUrls: false } })],
     server: {
       port: 5173,
       strictPort: true,

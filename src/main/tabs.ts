@@ -193,24 +193,28 @@ export class TabManager {
         /* 视图可能已经移除 */
       }
     }
-    this.activeId = tab.id;
+    this.activeId = id;
     tab.lastActiveAt = Date.now();
-    try {
-      if (tab.view) this.win.contentView.addChildView(tab.view);
-    } catch {
-      /* 忽略 */
-    }
-    try {
-      if (tab.view) tab.view.setBounds(this.bounds);
-    } catch {
-      /* 忽略 */
-    }
+    this.raise();
     try {
       if (tab.view) tab.view.webContents.focus();
     } catch {
       /* 忽略 */
     }
     this.changed();
+  }
+
+  // 外壳与网页是两个原生 View；页面加载完成后再次置顶，避免透明窗口下外壳盖住内容层。
+  raise(): void {
+    const tab = this.active;
+    if (!tab || !tab.view) return;
+    try {
+      tab.view.setVisible(true);
+      this.win.contentView.addChildView(tab.view);
+      tab.view.setBounds(this.bounds);
+    } catch {
+      /* 视图可能正在关闭 */
+    }
   }
 
   close(id?: number | null): void {
@@ -464,7 +468,12 @@ export class TabManager {
     wc.on('did-stop-loading', () => {
       tab.loading = false;
       this.updateNav(tab);
+      if (tab.id === this.activeId) this.raise();
       this.changed();
+    });
+
+    wc.on('did-finish-load', () => {
+      if (tab.id === this.activeId) this.raise();
     });
 
     wc.on('did-navigate', (_e, url) => {

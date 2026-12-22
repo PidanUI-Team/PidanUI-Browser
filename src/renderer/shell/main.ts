@@ -1,6 +1,5 @@
 import { createApp } from 'vue';
-import '../styles/tailwind.css';
-import './shell.css';
+import '../styles/global.scss';
 import ShellApp from './ShellApp.vue';
 
 createApp(ShellApp).mount('#app');
