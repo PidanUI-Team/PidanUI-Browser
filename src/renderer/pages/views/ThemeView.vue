@@ -1,0 +1,264 @@
+<script setup lang="ts">
+import { onMounted, ref, watchEffect } from 'vue';
+import ColorPicker from '@/components/ColorPicker.vue';
+import { apiGet, apiPost } from '@/composables/useApi';
+import { shade } from '@/composables/format';
+import type { Theme } from '@shared/types';
+
+const PRESETS = [
+  '#FFE168',
+  '#FFB6C1',
+  '#8FD3F4',
+  '#A8E6CF',
+  '#C4A2F5',
+  '#F7A072',
+  '#FFD6A5',
+  '#B5EAD7',
+];
+const draft = ref<Theme | null>(null);
+const motionOn = ref(true);
+const saved = ref(false);
+
+function cloneTheme(theme: Theme): Theme {
+  const d = JSON.parse(JSON.stringify(theme)) as Theme;
+  d.color = d.color || ({} as Theme['color']);
+  d.radius = d.radius || ({} as Theme['radius']);
+  d.window = d.window || ({} as Theme['window']);
+  d.icon = d.icon || { prefer: 'color' };
+  d.motion = d.motion || ({} as Theme['motion']);
+  d.layout = d.layout || ({} as Theme['layout']);
+  d.home = d.home || { mascot: 'egg-a', list: ['egg-a', 'egg-b', 'egg-c', 'egg-d'] };
+  return d;
+}
+
+function setPrimary(c: string): void {
+  if (!draft.value) return;
+  draft.value.color.primary = c;
+  draft.value.color.primaryDeep = shade(c, -0.18);
+}
+
+function setColor(key: 'pink' | 'blue', c: string): void {
+  if (!draft.value) return;
+  draft.value.color[key] = c;
+}
+
+function setWinRadius(v: number): void {
+  if (!draft.value) return;
+  draft.value.radius.window = v;
+  draft.value.radius.card = Math.max(10, v + 2);
+}
+
+watchEffect(() => {
+  const d = draft.value;
+  if (!d) return;
+  const r = document.documentElement.style;
+  r.setProperty('--primary', d.color.primary);
+  r.setProperty('--pink', d.color.pink);
+  r.setProperty('--blue', d.color.blue);
+  r.setProperty('--r-card', d.radius.card + 'px');
+});
+
+async function save(): Promise<void> {
+  const d = draft.value;
+  if (!d) return;
+  await apiPost('theme/set', {
+    color: {
+      primary: d.color.primary,
+      primaryDeep: d.color.primaryDeep,
+      pink: d.color.pink,
+      blue: d.color.blue,
+    },
+    radius: { window: d.radius.window, card: d.radius.card },
+    window: { inset: d.window.inset },
+    icon: { prefer: d.icon.prefer === 'color' ? 'color' : 'mono' },
+    layout: {
+      tabs: d.layout.tabs === 'vertical' ? 'vertical' : 'horizontal',
+      sidebarWidth: d.layout.sidebarWidth || 216,
+    },
+    home: { mascot: d.home.mascot || 'egg-a' },
+    motion: { enabled: motionOn.value },
+  });
+  saved.value = true;
+  setTimeout(() => (saved.value = false), 1200);
+}
+
+async function reset(): Promise<void> {
+  await apiPost('theme/reset', {});
+  location.reload();
+}
+
+onMounted(async () => {
+  const theme = await apiGet<Theme>('theme');
+  draft.value = cloneTheme(theme);
+  motionOn.value = !(theme.motion && theme.motion.enabled === false);
+});
+</script>
+
+<template>
+  <div v-if="draft" class="wrap">
+    <div class="crumb"><a href="pidan://settings/">← 设置</a><span>主题与外观</span></div>
+
+    <div class="head">
+      <div>
+        <h1>主题与外观</h1>
+        <p class="hint">改完立刻生效，外壳和内部页面一起变</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn" @click="reset">恢复默认</button>
+        <button class="btn primary" @click="save">{{ saved ? '已保存' : '保存' }}</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>主色</h2>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <div class="name">奶油黄</div>
+            <div class="meta">蛋仔的主色，标签下划线、加载条、按钮都用它</div>
+          </div>
+          <div class="swatches">
+            <button
+              v-for="c in PRESETS"
+              :key="c"
+              type="button"
+              class="swatch"
+              :class="{ on: c.toLowerCase() === (draft.color.primary || '').toLowerCase() }"
+              :style="{ background: c }"
+              :title="c"
+              @click="setPrimary(c)"
+            ></button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="grow">
+            <div class="name">精确取色</div>
+            <div class="meta">想要别的颜色就自己调</div>
+          </div>
+          <ColorPicker :model-value="draft.color.primary" @update:model-value="setPrimary" />
+          <ColorPicker
+            :model-value="draft.color.pink"
+            @update:model-value="(c) => setColor('pink', c)"
+          />
+          <ColorPicker
+            :model-value="draft.color.blue"
+            @update:model-value="(c) => setColor('blue', c)"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>形状</h2>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <div class="name">标签栏方向</div>
+            <div class="meta">纵向是左侧一整条侧栏，能塞下很多标签</div>
+          </div>
+          <select v-model="draft.layout.tabs" class="field">
+            <option value="vertical">纵向（侧栏）</option>
+            <option value="horizontal">横向（顶部）</option>
+          </select>
+        </div>
+        <div v-show="draft.layout.tabs === 'vertical'" class="row">
+          <div class="grow">
+            <div class="name">侧栏宽度</div>
+            <div class="meta">{{ draft.layout.sidebarWidth || 216 }}px</div>
+          </div>
+          <input
+            v-model.number="draft.layout.sidebarWidth"
+            type="range"
+            min="150"
+            max="320"
+            step="2"
+          />
+        </div>
+        <div class="row">
+          <div class="grow">
+            <div class="name">窗口圆角</div>
+            <div class="meta">{{ draft.radius.window }}px</div>
+          </div>
+          <input
+            :value="draft.radius.window"
+            type="range"
+            min="0"
+            max="28"
+            step="1"
+            @input="setWinRadius(Number(($event.target as HTMLInputElement).value))"
+          />
+        </div>
+        <div class="row">
+          <div class="grow">
+            <div class="name">内容区留边</div>
+            <div class="meta">{{ draft.window.inset }}px</div>
+          </div>
+          <input v-model.number="draft.window.inset" type="range" min="0" max="16" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>图标与动效</h2>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <div class="name">图标风格</div>
+            <div class="meta">彩色用 1- 那套，无色用 0- 那套</div>
+          </div>
+          <select v-model="draft.icon.prefer" class="field">
+            <option value="color">彩色</option>
+            <option value="mono">无色</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="grow">
+            <div class="name">蛋仔动效</div>
+            <div class="meta">标签加载呼吸、蛋仔弹跳、按钮回弹</div>
+          </div>
+          <button class="switch" :class="{ on: motionOn }" @click="motionOn = !motionOn"></button>
+        </div>
+        <div class="row" style="display: block">
+          <div class="name">主页蛋仔</div>
+          <div class="meta" style="margin-bottom: 10px">
+            选一只放在新标签页，开页会跳进来，走的时候会跳走
+          </div>
+          <div class="mascot-pick">
+            <button
+              v-for="id in draft.home.list || ['egg-a', 'egg-b', 'egg-c', 'egg-d']"
+              :key="id"
+              type="button"
+              class="mascot-chip"
+              :class="{ on: (draft.home.mascot || 'egg-a') === id }"
+              @click="draft.home.mascot = id"
+            >
+              <img :src="`/asset/mascot/${id}.webp`" alt="" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>预览</h2>
+      <div class="card" style="padding: 18px">
+        <div class="flex items-center gap-2.5">
+          <div
+            style="
+              width: 40px;
+              height: 40px;
+              border-radius: 14px;
+              background: var(--primary);
+              box-shadow: 0 6px 14px rgba(74, 63, 53, 0.16);
+            "
+          ></div>
+          <div class="flex-1">
+            <div class="name">这就是主色的样子</div>
+            <div class="bar" style="width: 100%"><i style="width: 62%"></i></div>
+          </div>
+          <span class="tag ok">正常</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

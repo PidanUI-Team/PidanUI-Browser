@@ -1,0 +1,246 @@
+:root {
+  --primary: #ffe168;
+  --primaryDeep: #f5c518;
+  --surface: #fffdf5;
+  --surfaceAlt: #fff8e1;
+  --line: #f0e6d2;
+  --text: #4a3f35;
+  --textDim: #9a8f86;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  font-family: 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+  color: var(--text);
+  user-select: none;
+  overflow: hidden;
+}
+
+/* 外层留 8px 透明边，圆角在卡片上裁，边缘没有硬色差 */
+.wrap {
+  position: absolute;
+  inset: 8px;
+  background: var(--surface);
+  border: 1px solid rgba(240, 230, 210, 0.95);
+  border-radius: 16px;
+  padding: 14px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transform-origin: 82% 8%;
+  animation: pop 190ms cubic-bezier(0.22, 1.35, 0.4, 1) both;
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.86);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.02);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* 点「完成」后卡片朝右上角的收藏星缩着飞走 */
+.wrap.fly {
+  animation: fly 260ms cubic-bezier(0.5, 0, 0.9, 0.55) both;
+}
+
+@keyframes fly {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(150px, -96px) scale(0.14) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.head img {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #7d7167;
+}
+
+.row > span {
+  flex: 0 0 42px;
+  white-space: nowrap;
+}
+
+.row input,
+.folder-btn {
+  flex: 1;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  outline: none;
+  text-align: left;
+}
+
+.row input:focus,
+.folder-btn[aria-expanded='true'] {
+  border-color: var(--primaryDeep);
+  box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.18);
+}
+
+/* 文件夹下拉 */
+.folder {
+  position: relative;
+  flex: 1;
+}
+
+.folder-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.folder-btn .chev {
+  margin-left: auto;
+  font-size: 10px;
+  color: #b9ae9f;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.folder-btn[aria-expanded='true'] .chev {
+  transform: rotate(180deg);
+}
+
+.folder-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid rgba(240, 230, 210, 0.95);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(120, 100, 60, 0.16);
+  z-index: 5;
+  max-height: 148px;
+  overflow: auto;
+  transform-origin: 50% 0;
+  animation: drop 150ms cubic-bezier(0.22, 1.4, 0.4, 1) both;
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.folder-item {
+  height: 28px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.folder-item:hover {
+  background: #fff4cf;
+}
+
+.folder-item.on {
+  background: var(--primary);
+  font-weight: 600;
+}
+
+.folder-item.new {
+  color: #b98800;
+  border-top: 1px dashed var(--line);
+  margin-top: 3px;
+  padding-top: 3px;
+  height: 30px;
+}
+
+.newfolder {
+  display: flex;
+  gap: 8px;
+  animation: drop 150ms cubic-bezier(0.22, 1.4, 0.4, 1) both;
+}
+
+.actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actions button {
+  height: 32px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 120ms ease;
+}
+
+.actions button:hover {
+  transform: translateY(-1px);
+}
+
+.actions button.primary {
+  background: var(--primary);
+  border-color: var(--primaryDeep);
+}
+
+.actions button.primary:hover {
+  background: #ffd93a;
+}

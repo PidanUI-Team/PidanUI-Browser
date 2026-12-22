@@ -1,0 +1,1102 @@
+:root {
+  --primary: #ffe168;
+  --primaryDeep: #f5c518;
+  --pink: #ffb6c1;
+  --blue: #8fd3f4;
+  --mint: #a8e6cf;
+  --cream: #fffdf5;
+  --surface: #ffffff;
+  --surfaceAlt: #fff8e1;
+  --line: #f0e6d2;
+  --text: #4a3f35;
+  --textDim: #9a8f86;
+  --danger: #ff7a7a;
+
+  --r-window: 16px;
+  --r-tab: 12px;
+  --r-control: 14px;
+  --r-card: 18px;
+  --pill: 999px;
+
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 140ms;
+  --hover: 1.06;
+
+  --chrome-h: 116px;
+  --inset: 8px;
+  --side-w: 0px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  font-family:
+    'Microsoft YaHei UI',
+    'PingFang SC',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+img {
+  pointer-events: none;
+}
+
+/* ---------- 外壳 ---------- */
+.frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #fffdf5 0%, #fffaf0 100%);
+  border-radius: var(--r-window);
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 230, 210, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+body.maximized .frame {
+  border-radius: 0;
+}
+
+.band {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 5;
+}
+
+/* ---------- 标签栏 ---------- */
+.titlebar {
+  height: 40px;
+  display: flex;
+  align-items: stretch;
+  padding-left: 6px;
+  -webkit-app-region: drag;
+}
+
+/* 整条顶栏 + 工具栏空白处都能拖窗口，按钮/输入框自己挖掉 */
+.toolbar {
+  -webkit-app-region: drag;
+}
+
+.navbtns,
+.ibtn,
+.addr,
+.extbar,
+.star-in,
+.wchip,
+.tabs,
+.tab,
+.tab-new,
+.findbar,
+.bookmarks {
+  -webkit-app-region: no-drag;
+}
+
+/* 最大化之后不该再能拖 */
+body.maximized .titlebar,
+body.maximized .toolbar,
+body.maximized .tabstrip {
+  -webkit-app-region: no-drag;
+}
+
+.tabstrip {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  -webkit-app-region: drag;
+  padding-right: 4px;
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+
+.tab {
+  position: relative;
+  height: 30px;
+  min-width: 96px;
+  max-width: 210px;
+  flex: 0 1 190px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px 0 9px;
+  border-radius: 15px 15px 9px 9px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid transparent;
+  cursor: default;
+  transition:
+    background var(--fast) ease,
+    transform var(--fast) var(--spring),
+    box-shadow var(--fast) ease;
+  position: relative;
+}
+
+.tab:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.tab.active {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 0 2px 6px rgba(74, 63, 53, 0.09);
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  left: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--pink) 100%);
+  opacity: 0.9;
+}
+
+.tab.dragging {
+  transform: scale(1.03);
+  box-shadow: 0 8px 18px rgba(74, 63, 53, 0.18);
+  z-index: 20;
+}
+
+.tab-fav {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.tab-title {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+}
+
+.tab.loading .tab-fav {
+  animation: breathe 1.1s ease-in-out infinite;
+}
+
+/* 休眠标签：淡下去 + 右上角一个 zzz，鼠标移上去就恢复对比（提示可点醒） */
+.tab.zzz .tab-fav,
+.tab.zzz .tab-title {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.tab.zzz::after {
+  content: 'z';
+  position: absolute;
+  right: 6px;
+  top: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--primary, #fecc33);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.tab.zzz:hover .tab-fav,
+.tab.zzz:hover .tab-title {
+  opacity: 0.85;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(0.86);
+    opacity: 1;
+  }
+}
+
+.tab-close {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    background var(--fast) ease,
+    opacity var(--fast) ease;
+}
+
+.tab:hover .tab-close,
+.tab.active .tab-close {
+  opacity: 0.55;
+}
+
+.tab-close:hover {
+  background: var(--pink);
+  opacity: 1;
+}
+
+.tab-close img {
+  width: 11px;
+  height: 11px;
+}
+
+/* 关标签用彩色红圆片，和图标包统一 */
+.tab-close img {
+  filter: drop-shadow(0 1px 2px rgba(74, 63, 53, 0.18));
+}
+
+.tab-new {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 225, 104, 0.55);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition:
+    transform var(--fast) var(--spring),
+    background var(--fast) ease;
+}
+
+.tab-new:hover {
+  background: var(--primary);
+  transform: scale(var(--hover)) rotate(90deg);
+}
+
+.tab-new img,
+.tab-new svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.75;
+}
+
+.tab-new svg {
+  fill: none;
+  stroke: #6b5f52;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  opacity: 1;
+}
+
+.tab-new:hover svg {
+  stroke: var(--text);
+}
+
+/* 纵向侧栏里的新建按钮做成奶白圆片，别在浅底上糊成一片 */
+body.vertical .tab-new {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  margin: 0 auto 4px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 4px 10px rgba(74, 63, 53, 0.08);
+}
+
+body.vertical .tab-new:hover {
+  background: #fff;
+  transform: scale(1.08) rotate(90deg);
+}
+
+.drag-fill {
+  flex: 1;
+  min-width: 12px;
+  height: 100%;
+}
+
+/* 无痕标记 */
+.inco {
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #6f6a63 0%, #4a3f35 100%);
+  color: #fff8e1;
+  font-size: 10.5px;
+  letter-spacing: 0.6px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(74, 63, 53, 0.28);
+  -webkit-app-region: no-drag;
+}
+
+body.incognito .frame {
+  background: linear-gradient(180deg, #efe9df 0%, #e7e0d4 100%);
+}
+
+/* 扩展工具栏图标 */
+.extbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ebtn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    transform 140ms var(--spring);
+}
+
+.ebtn:hover {
+  background: rgba(74, 63, 53, 0.08);
+  transform: scale(1.08);
+}
+
+.ebtn img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  opacity: 0.9;
+}
+
+/* ---------- 窗口控件 ---------- */
+.winctl {
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+
+.winctl button {
+  width: 44px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--fast) ease;
+}
+
+.winctl button:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.winctl button.wclose:hover {
+  background: var(--danger);
+}
+
+.winctl img {
+  width: 14px;
+  height: 14px;
+  opacity: 0.7;
+}
+
+.winctl button.wclose:hover img {
+  filter: brightness(6);
+  opacity: 1;
+}
+
+/* ---------- 工具栏 ---------- */
+.toolbar {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 6px;
+  position: relative;
+}
+
+.navbtns {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ibtn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background var(--fast) ease,
+    transform var(--fast) var(--spring);
+}
+
+.ibtn:hover {
+  background: rgba(74, 63, 53, 0.07);
+  transform: scale(var(--hover));
+}
+
+.ibtn:active {
+  transform: scale(0.92);
+}
+
+.ibtn[disabled] {
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.ibtn img {
+  width: 19px;
+  height: 19px;
+  opacity: 0.82;
+}
+
+/* 圆形按钮式图标（3D 蛋仔风）单独给大一号，别再叠自己的底 */
+.ibtn.chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.ibtn.chip:hover {
+  background: transparent;
+  transform: scale(1.1);
+}
+
+.ibtn.chip img {
+  width: 28px;
+  height: 28px;
+  opacity: 1;
+  filter: drop-shadow(0 2px 4px rgba(74, 63, 53, 0.18));
+}
+
+/* 标签栏里的加号：小一号 chip */
+.tab-new.chip.sm,
+.ibtn.chip.sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.tab-new.chip.sm img,
+.ibtn.chip.sm img {
+  width: 22px;
+  height: 22px;
+  opacity: 1;
+}
+
+.tab-new.chip.sm:hover {
+  background: transparent;
+  transform: scale(1.12);
+}
+
+/* 窗口控件：矢量线稿（图标包里的 0- 系是白玻璃底，奶油底上看不见，故这里统一画线） */
+.winctl button.wchip {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: transparent;
+  color: #7a6d60;
+  transition:
+    background var(--fast) ease,
+    color var(--fast) ease,
+    transform var(--fast) var(--spring);
+}
+
+.winctl button.wchip:hover {
+  background: rgba(74, 63, 53, 0.07);
+  color: var(--text);
+  transform: none;
+}
+
+.winctl button.wchip:active {
+  transform: scale(0.94);
+}
+
+.winctl button.wchip svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--fast) var(--spring);
+}
+
+.winctl button.wchip:active svg {
+  transform: scale(0.9);
+}
+
+.winctl button.wchip.wclose:hover {
+  background: #ff7a7a;
+  color: #fff;
+}
+
+.winctl button.wchip.wclose svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.7;
+}
+
+.ibtn.small {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+
+.ibtn.small img {
+  width: 12px;
+  height: 12px;
+}
+
+/* 收起时只占域名那么宽，点开才滑到整条（宽度由 JS 给具体 px，才能做过渡） */
+.addr {
+  flex: 0 0 auto;
+  width: 168px;
+  max-width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+  transition:
+    width 230ms cubic-bezier(0.22, 1.1, 0.36, 1),
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    transform 160ms var(--spring);
+}
+
+.addr.wide {
+  border-color: var(--primaryDeep);
+}
+
+#addr {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.addr:focus-within {
+  border-color: var(--primaryDeep);
+  box-shadow: 0 3px 12px rgba(245, 197, 24, 0.22);
+  transform: translateY(-1px);
+}
+
+.addr .sec {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  opacity: 0.55;
+}
+
+/* 收藏键放进地址框里，右侧贴着输入框边缘 */
+.star-in {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0 -6px 0 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    transform 140ms var(--spring);
+}
+
+.star-in img {
+  width: 15px;
+  height: 15px;
+  opacity: 0.62;
+  transition: opacity 140ms ease;
+}
+
+.star-in:hover {
+  background: rgba(245, 180, 24, 0.16);
+  transform: translateY(-1px);
+}
+
+.star-in:hover img,
+.star-in.on img {
+  opacity: 1;
+}
+
+#addr {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  padding: 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#addr::placeholder {
+  color: var(--textDim);
+}
+
+.stat {
+  position: absolute;
+  right: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 8px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, var(--surface) 30%);
+  border-left: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--textDim);
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 收起的小地址栏只留转圈的蛋仔，别把域名挤没了 */
+.addr:not(.wide) .stat #statText,
+.addr:not(.wide) .stat {
+  border-left: 0;
+  padding-left: 0;
+  background: none;
+}
+
+.addr:not(.wide) .stat #statText {
+  display: none;
+}
+
+.eggspin {
+  width: 13px;
+  height: 13px;
+  border-radius: 50% 50% 46% 46%;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primaryDeep) 100%);
+  animation: eggbounce 0.75s var(--spring) infinite;
+  flex: 0 0 13px;
+}
+
+@keyframes eggbounce {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  35% {
+    transform: translateY(-4px) scaleY(1.08);
+  }
+  70% {
+    transform: translateY(0) scaleY(0.9);
+  }
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  opacity: 0;
+  background: linear-gradient(90deg, var(--primary), var(--pink), var(--blue), var(--primary));
+  background-size: 300% 100%;
+}
+
+.progress.on {
+  opacity: 1;
+  animation: slide 1.1s linear infinite;
+}
+
+@keyframes slide {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
+
+/* ---------- 查找栏 ---------- */
+.findbar {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 10px 6px;
+  padding: 0 8px;
+  border-radius: var(--r-control);
+  background: var(--surfaceAlt);
+  border: 1px solid var(--line);
+}
+
+.findbar input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--text);
+  font-family: inherit;
+  user-select: text;
+}
+
+.findcount {
+  font-size: 11.5px;
+  color: var(--textDim);
+  min-width: 46px;
+  text-align: right;
+}
+
+/* ---------- 书签栏 ---------- */
+.bookmarks {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.bookmarks::-webkit-scrollbar {
+  height: 0;
+}
+
+.bm {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid transparent;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  max-width: 180px;
+  transition:
+    background var(--fast) ease,
+    transform var(--fast) var(--spring),
+    border-color var(--fast) ease;
+}
+
+.bm:hover {
+  background: var(--surface);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.bm img {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+}
+
+.bm span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bm-empty {
+  font-size: 11.5px;
+  color: var(--textDim);
+  padding-left: 4px;
+}
+
+/* ---------- 建议列表 ---------- */
+.suggest {
+  position: absolute;
+  top: 100%;
+  left: 46px;
+  right: 96px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: 0 12px 28px rgba(74, 63, 53, 0.14);
+  overflow: hidden;
+  z-index: 30;
+  animation: drop 160ms var(--spring);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sg {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.sg img {
+  width: 14px;
+  height: 14px;
+  opacity: 0.5;
+}
+
+.sg .t {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sg .s {
+  font-size: 11px;
+  color: var(--textDim);
+  max-width: 42%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sg.sel,
+.sg:hover {
+  background: var(--surfaceAlt);
+}
+
+/* ---------- 内容区边框 ---------- */
+.pageframe {
+  position: absolute;
+  top: var(--chrome-h);
+  left: var(--inset);
+  right: var(--inset);
+  bottom: var(--inset);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(240, 230, 210, 0.85);
+  pointer-events: none;
+  background: var(--surface);
+}
+
+/* ---------- 缩放热区 ---------- */
+.rz {
+  position: fixed;
+  z-index: 100;
+  -webkit-app-region: no-drag;
+}
+
+.rz[data-dir='n'] {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  cursor: ns-resize;
+}
+
+.rz[data-dir='s'] {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--inset);
+  cursor: ns-resize;
+}
+
+.rz[data-dir='w'] {
+  left: 0;
+  top: var(--chrome-h);
+  bottom: 0;
+  width: var(--inset);
+  cursor: ew-resize;
+}
+
+.rz[data-dir='e'] {
+  right: 0;
+  top: var(--chrome-h);
+  bottom: 0;
+  width: var(--inset);
+  cursor: ew-resize;
+}
+
+body.maximized .rz {
+  display: none;
+}
+
+/* ================= 纵向标签栏 ================= */
+body.vertical .band {
+  padding-left: var(--side-w);
+}
+
+body.vertical .titlebar {
+  justify-content: flex-end;
+}
+
+/* 侧栏：占满整个左侧，一直到底 */
+body.vertical .tabstrip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--side-w);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 44px 8px 10px;
+  background: linear-gradient(180deg, rgba(255, 248, 225, 0.92) 0%, rgba(255, 253, 245, 0.96) 100%);
+  border-right: 1px solid var(--line);
+  /* 侧栏贴着窗口左边，自己的左上/左下角也要跟着窗口弧一下，否则这边就是直角 */
+  border-radius: var(--r-window) 0 0 var(--r-window);
+  overflow: hidden;
+}
+
+body.maximized.vertical .tabstrip {
+  padding-top: 6px;
+  border-radius: 0;
+}
+
+body.vertical .tabs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2px;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 6px,
+    #000 calc(100% - 6px),
+    transparent 100%
+  );
+}
+
+body.vertical .tab {
+  width: 100%;
+  height: 34px;
+  min-width: 0;
+  max-width: none;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  padding: 0 6px 0 10px;
+}
+
+body.vertical .tab.active {
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(74, 63, 53, 0.1);
+}
+
+/* 选中态从下划线改成左侧竖条 */
+body.vertical .tab.active::after {
+  left: 0;
+  right: auto;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  height: auto;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--pink) 100%);
+}
+
+body.vertical .tab-title {
+  font-size: 12.5px;
+}
+
+body.vertical .tab-new {
+  order: -3;
+  align-self: flex-start;
+  width: 30px;
+  height: 30px;
+  margin: 0 0 2px 2px;
+}
+
+body.vertical .inco {
+  order: -2;
+  align-self: flex-start;
+  margin: 0 0 4px 4px;
+}
+
+body.vertical .drag-fill {
+  display: none;
+}
+
+/* 侧栏底部留一块拖拽区 */
+body.vertical .tabstrip::after {
+  content: '';
+  flex: 0 0 6px;
+}
+
+body.vertical .pageframe {
+  left: calc(var(--inset) + var(--side-w));
+}
+
+body.vertical .suggest {
+  left: calc(46px + var(--side-w));
+}
+
+body.vertical .rz[data-dir='w'] {
+  display: none;
+}
+
+/* Vue 挂载点：让外壳仍按视口绝对定位 */
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+.addr.no-transition {
+  transition: none !important;
+}
