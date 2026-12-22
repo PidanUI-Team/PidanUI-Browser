@@ -1,0 +1,26 @@
+node_modules
+dist
+dist-*
+.DS_Store
+*.local
+*.log
+.vs/
+.vscode/
+.idea/
+
+# Nuxt 构建产物与缓存
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
+.wrangler/
+
+# 临时文件
+**/*.timestamp-*.mjs
+
+# （可能是大素材）
+debug-crop*.png
+tools/montage/
+预览-*.png
+assets/scroll/*-raw.png
