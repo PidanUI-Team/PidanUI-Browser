@@ -5,10 +5,10 @@
 [![Vue](https://img.shields.io/badge/Vue-3.5.48-4FC08D?logo=Vue.js&logoColor=white)](https://cn.vuejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.4.1-9135FF?logo=Vite&logoColor=white)](https://cn.vitejs.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=TypeScript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.3.5-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Sass](https://img.shields.io/badge/Sass-scoped-CC6699?logo=sass&logoColor=white)](https://sass-lang.com/)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-orange)
 
-PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Tailwind CSS 4.3.5** 的定制浏览器外壳。不改 Chromium 内核，所有能力都在应用层实现；外壳、菜单、书签弹窗与全部内部页面均为 Vue 单文件组件，由 Vite 构建，主题变量驱动外观。
+PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Sass** 的定制浏览器外壳。不改 Chromium 内核，所有能力都在应用层实现；外壳、菜单、书签弹窗与全部内部页面均为 Vue 单文件组件，样式统一使用 scoped Sass，主题变量驱动外观。Tailwind CSS 仅用于早期原型，不参与当前构建。
 
 ## 功能
 
@@ -51,6 +51,13 @@ pnpm format:check # Prettier 检查
 
 配置参照 `PidanUI-Website-Nuxt`：oxlint 只查 correctness，Prettier 负责排版（分号、单引号、100 列、尾逗号、`endOfLine: auto`）。CI 目前只包含 `Lint & Typecheck` 与 `Prettier` 两个独立工作流，构建 / 发布 CI 暂未引入。
 
+## 样式约定
+
+- 组件外观写在对应 Vue 文件的 `<style lang="scss" scoped>` 中，不再新增全局组件 CSS。
+- `styles/global.scss` 只保留主题变量、文档重置和挂载点；`styles/_page.scss` 用 mixin 分发内部页面的共享规则，避免重复维护。
+- 主题变量统一使用 kebab-case，例如 `--primary-deep`、`--surface-alt`、`--text-dim`，与 `applyTheme` / `applyThemeVars` 的注入方式一致。
+- Tailwind CSS 仅作为原型工具，未安装依赖、未接入 Vite，也不要在正式组件里添加工具类。
+
 ## 构建与打包
 
 ```bash
@@ -75,9 +82,7 @@ src/renderer/        Vue 3 渲染层
   pages/             内部页面（每个 HTML 一个入口，共用 pages/main.ts 与 views/*.vue）
   components/        MascotEgg、UiDialog、ColorPicker 等共用组件
   composables/       useApi、useDialog、format、useThemeVars
-  styles/            tailwind.css（Tailwind v4 入口）
-  pages/pages.css    内部页面基础样式（含主题变量、蛋仔动效）
-  shell/shell.css    外壳基础样式（含纵向侧栏布局）
+  styles/            global.scss（主题变量与文档重置）、_page.scss（scoped 共享 mixin）
 src/shared/types.ts  主进程与渲染层共用的数据类型
 theme/theme.json     默认主题：配色、圆角、动效、文案、布局、搜索引擎
 assets/              运行时素材（WebP）、滚动条样式、图标与蛋仔
