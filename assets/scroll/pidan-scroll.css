@@ -1,0 +1,103 @@
+/* PidanUI 滚动条：上箭头=蛋仔往上推，下箭头=蛋仔往下拉，滑块=一条超长咸鱼
+   注入方式是主进程 webContents.insertCSS（assets 里的图会转成 data URL 内联） */
+::-webkit-scrollbar {
+  width: 22px;
+  height: 22px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 滑块：咸鱼，拉满整个滑块高度 */
+::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  background-image: var(--pidan-fish, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  /* 拉长到整条滑块，不再按原比例缩成一小块 */
+  background-size: 100% 100%;
+  border: 0;
+  min-height: 40px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 214, 102, 0.28);
+  border-radius: 11px;
+}
+
+/* 横向滚动条：同一张咸鱼转 90°，横向拉满 */
+::-webkit-scrollbar-thumb:horizontal {
+  background-image: var(--pidan-fish-h, none);
+  background-size: 100% 100%;
+  min-width: 44px;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: rgba(245, 180, 24, 0.38);
+  border-radius: 11px;
+}
+
+/* 只要贴着轨道的那两个蛋仔按钮，外面那对双箭头不要 */
+::-webkit-scrollbar-button:vertical:double-button,
+::-webkit-scrollbar-button:horizontal:double-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 上按钮：蛋仔往上推 */
+::-webkit-scrollbar-button:vertical:decrement {
+  height: 22px;
+  background-color: transparent;
+  background-image: var(--pidan-egg-up, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 20px 20px;
+}
+
+/* 下按钮：蛋仔往下压 */
+::-webkit-scrollbar-button:vertical:increment {
+  height: 22px;
+  background-color: transparent;
+  background-image: var(--pidan-egg-down, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 20px 20px;
+}
+
+::-webkit-scrollbar-button:vertical:decrement:hover {
+  background-color: rgba(255, 214, 102, 0.3);
+  border-radius: 11px;
+}
+
+::-webkit-scrollbar-button:vertical:increment:hover {
+  background-color: rgba(255, 214, 102, 0.3);
+  border-radius: 11px;
+}
+
+/* 横向滚动条：同一套，箭头转个方向 */
+::-webkit-scrollbar-button:horizontal:decrement {
+  width: 20px;
+  background-color: transparent;
+  background-image: var(--pidan-egg-up, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+  transform: rotate(90deg);
+}
+
+::-webkit-scrollbar-button:horizontal:increment {
+  width: 20px;
+  background-color: transparent;
+  background-image: var(--pidan-egg-down, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+  transform: rotate(-90deg);
+}
