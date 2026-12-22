@@ -1,0 +1,18 @@
+# 依赖与构建产物：不参与格式化检查
+node_modules/
+out/
+dist/
+dist-*/
+.debug/
+
+# 锁文件由包管理器生成，手动格式化只会制造无意义 diff
+pnpm-lock.yaml
+
+# 运行时素材与打包图标：二进制或原样发给浏览器的资源，不做重排
+assets/
+build/
+icons/
+theme/
+
+# 临时文件
+*.log

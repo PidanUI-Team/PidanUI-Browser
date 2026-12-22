@@ -1,26 +1,22 @@
-node_modules
-dist
-dist-*
-.DS_Store
-*.local
+# 依赖与构建产物
+node_modules/
+out/
+dist/
+dist-*/
+*.tsbuildinfo
+
+# 调试与临时文件
+.debug/
 *.log
-.vs/
+*.local
+.DS_Store
+Thumbs.db
 .vscode/
 .idea/
+.vs/
 
-# Nuxt 构建产物与缓存
-.nuxt/
-.output/
-.data/
-.nitro/
-.cache/
-.wrangler/
-
-# 临时文件
-**/*.timestamp-*.mjs
-
-# （可能是大素材）
-debug-crop*.png
+# 图标源图暂存（只保留 assets/ui 下的成品）
+icons/
 tools/montage/
+debug-crop*.png
 预览-*.png
-assets/scroll/*-raw.png

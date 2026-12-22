@@ -1,0 +1,43 @@
+appId: com.pidanui.browser
+productName: PidanUI Browser
+copyright: Copyright © 2026 PidanUI Team
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - assets/**/*
+  - theme/**/*
+  - package.json
+asar: true
+compression: maximum
+artifactName: ${productName}-${version}-${arch}.${ext}
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PidanUI Browser
+  deleteAppDataOnUninstall: false
+linux:
+  icon: build/icon.png
+  category: Network
+  maintainer: PidanUI Team
+  synopsis: PidanUI 浏览器
+  description: 基于 Electron + Vite + Vue 3 + TypeScript + Tailwind CSS 的定制浏览器，外壳自绘、内核不动。
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+publish: null

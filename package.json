@@ -1,0 +1,41 @@
+{
+  "name": "pidanui-browser",
+  "productName": "PidanUI Browser",
+  "version": "0.1.0",
+  "description": "PidanUI Browser - 基于 Electron + Vite + Vue 3 + TypeScript + Tailwind CSS 的定制浏览器外壳",
+  "main": "out/main/index.js",
+  "author": "PidanUI Team",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "postinstall": "node tools/install-electron.mjs",
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "electron-vite build",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
+    "lint": "oxlint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack": "pnpm build && electron-builder --dir",
+    "dist": "pnpm build && electron-builder --win",
+    "dist:linux": "pnpm build && electron-builder --linux AppImage deb --x64",
+    "icons": "electron tools/build-icons.js"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^22.15.0",
+    "@vitejs/plugin-vue": "6.1.2",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vue": "3.5.48"
+  }
+}

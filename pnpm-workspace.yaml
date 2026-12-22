@@ -1,0 +1,8 @@
+# 参考 PidanUI-Website-Nuxt：pnpm 默认 isolated 布局在 Windows 下出现过依赖只链了一半的问题，
+# 改用扁平 node_modules 布局规避，Linux / CI 行为一致。
+nodeLinker: hoisted
+
+# electron 45 的 npm 包不再带 postinstall，二进制由项目根 postinstall（tools/install-electron.mjs）安装
+# 这里仅显式拒绝 electron-builder 可选依赖 electron-winstaller 的构建脚本
+allowBuilds:
+  electron-winstaller: false
