@@ -8,9 +8,119 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.3.5-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-orange)
 
-PidanUI 的浏览器，使用 Electron + Vite + Vue 3 + TypeScript + Tailwind CSS 构建。
+PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Tailwind CSS 4.3.5** 的定制浏览器外壳。不改 Chromium 内核，所有能力都在应用层实现；外壳、菜单、书签弹窗与全部内部页面均为 Vue 单文件组件，由 Vite 构建，主题变量驱动外观。
 
-<!-- 待填充 -->
+## 功能
+
+- 多标签页：新建 / 关闭 / 切换 / 拖拽排序 / 中键关闭 / 右键菜单 / 标签休眠与唤醒
+- 地址栏：网址与搜索词自动判别、历史建议、安全状态图标、域名收缩与展开动画
+- 导航：前进 / 后退 / 刷新 / 强制刷新 / 停止 / 主页、加载进度、蛋仔加载动画
+- 书签栏 + 书签页、历史记录、下载管理器、扩展加载、设置页
+- 扩展：支持 crx / zip / 已解压目录安装，支持按 Chrome 商店 / Edge 加载项链接或 32 位 ID 直装
+- 页面内查找、缩放、DevTools、打印、原生右键菜单（自绘面板）
+- Chrome 同款快捷键
+- 无边框透明窗口 + 圆角 + 自绘缩放热区
+- 自定义 `pidan://` 协议承载外壳、内部页面与 `/api/*`
+- 本地加密密码库（PBKDF2-SHA256 + AES-256-GCM + safeStorage）
+- 隐私与安全：缓存 / Cookie / 站点数据清理、站点权限规则与请求日志
+- 本机账户 + `SyncProvider` 接口（云同步留位）
+- 主题与外观：主色、圆角、侧栏 / 顶部标签栏、图标风格、主页蛋仔、动效开关
+- 自更新：检查 GitHub Release，按镜像下载并静默覆盖安装
+
+## 开发
+
+环境要求：Node 22+、pnpm（版本由 `packageManager` 固定为 pnpm 12.18.0，可用 Corepack 启用）、本机 `ffmpeg`（仅重新生成图标素材时需要）。
+
+```bash
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` 会启动 electron-vite 的 Vite dev server 与 Electron；开发期 `pidan://` 请求由主进程代理到 Vite（保留 HMR 与 `pidan://` 源）。
+
+> 如果终端里设置了 `ELECTRON_RUN_AS_NODE=1`（部分 IDE / Agent 环境会注入），Electron 会退化成普通 Node 进程，启动前请先取消该变量。
+
+## 检查与格式
+
+```bash
+pnpm lint         # oxlint
+pnpm typecheck    # tsc（主进程 / preload / 渲染层 TS）
+pnpm format       # Prettier 写入
+pnpm format:check # Prettier 检查
+```
+
+配置参照 `PidanUI-Website-Nuxt`：oxlint 只查 correctness，Prettier 负责排版（分号、单引号、100 列、尾逗号、`endOfLine: auto`）。CI 目前只包含 `Lint & Typecheck` 与 `Prettier` 两个独立工作流，构建 / 发布 CI 暂未引入。
+
+## 构建与打包
+
+```bash
+pnpm build        # electron-vite build → out/
+pnpm start        # 用构建产物启动（electron-vite preview）
+pnpm pack         # 生成未打包目录（electron-builder --dir）
+pnpm dist         # Windows NSIS 安装包，输出到 dist/
+pnpm dist:linux   # Linux AppImage + deb
+```
+
+构建产物在 `out/`：`out/main/index.js`、`out/preload/{shell,panel}.js`、`out/renderer/**`。生产模式下 `pidan://` 直接从 `out/renderer` 读文件并附带严格 CSP。
+
+## 目录
+
+```
+src/main/            主进程（TypeScript）：窗口、标签、协议、IPC、存储、扩展、隐私、密码库、更新、同步
+src/preload/         shell / panel 两个安全桥（只暴露白名单方法）
+src/renderer/        Vue 3 渲染层
+  shell/             浏览器外壳（标签栏、工具栏、地址栏、查找栏、书签栏、建议列表）
+  panel/             自绘菜单面板
+  bookmark/          收藏弹窗
+  pages/             内部页面（每个 HTML 一个入口，共用 pages/main.ts 与 views/*.vue）
+  components/        MascotEgg、UiDialog、ColorPicker 等共用组件
+  composables/       useApi、useDialog、format、useThemeVars
+  styles/            tailwind.css（Tailwind v4 入口）
+  pages/pages.css    内部页面基础样式（含主题变量、蛋仔动效）
+  shell/shell.css    外壳基础样式（含纵向侧栏布局）
+src/shared/types.ts  主进程与渲染层共用的数据类型
+theme/theme.json     默认主题：配色、圆角、动效、文案、布局、搜索引擎
+assets/              运行时素材（WebP）、滚动条样式、图标与蛋仔
+build/icon.png       electron-builder 图标
+tools/               Electron 二进制安装、图标生成脚本
+```
+
+## 内部页面
+
+| 地址                  | 页面       |
+| --------------------- | ---------- |
+| `pidan://newtab/`     | 新标签页   |
+| `pidan://settings/`   | 设置       |
+| `pidan://history/`    | 历史记录   |
+| `pidan://bookmarks/`  | 书签       |
+| `pidan://downloads/`  | 下载       |
+| `pidan://extensions/` | 扩展程序   |
+| `pidan://passwords/`  | 密码库     |
+| `pidan://privacy/`    | 隐私与安全 |
+| `pidan://theme/`      | 主题与外观 |
+| `pidan://engines/`    | 搜索引擎   |
+| `pidan://shortcuts/`  | 快捷键     |
+| `pidan://about/`      | 关于       |
+| `pidan://error/`      | 加载失败页 |
+
+内部页面通过 `pidan://<host>/api/*` 取数据，不依赖 preload，也拿不到 Node 能力。
+
+## 素材与图标
+
+运行时素材已统一转为 WebP（`assets/ui`、`assets/mascot`、`assets/scroll`、`assets/logo`），体积由约 3.8 MB 降到约 0.9 MB（运行时图片约 0.6 MB）；只有打包链路需要的 `assets/brand/pidan.png`、`assets/brand/pidan.ico` 与 `build/icon.png` 保留 PNG / ICO。
+
+图标按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认；缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
+
+## 已知限制
+
+- **DRM 加密流媒体不可用**（Netflix、部分会员片源）：Electron 不带 Widevine，无解
+- 扩展的 `chrome.action` 弹出面板宿主已实现，但部分商店扩展仍依赖 Chromium 安装通道
+- 透明无边框窗口在 Windows 上没有系统投影，缩放热区是自绘的
+- 如果 Electron 版本支持 `View.setBorderRadius`，内容区会走真圆角；否则回退成外壳圆角 + 内容留边
+
+## 数据位置
+
+`%APPDATA%\PidanUI Browser\`：`settings.json`、`theme.json`、`bookmarks.json`、`history.json`、`downloads.json`、`account.json`、`vault.bin`、`extensions/`、`updates/`
 
 ## 许可证
 

@@ -1,0 +1,80 @@
+# AGENTS.md — PidanUI-Browser 开发约定
+
+本文件面向在本仓库工作的 AI / 协作者。改代码前先读这里，再读相关源码；不要照搬 `PidanUI-Website-Nuxt` 或 `egge-browswer` 的实现。
+
+## 项目定位
+
+- Electron 桌面浏览器外壳：不改 Chromium 内核，所有功能在应用层。
+- 技术栈固定：**Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Tailwind CSS 4.3.5**，构建用 `electron-vite 6.0.0`。
+- 包管理器：`pnpm@12.18.0`，`pnpm-workspace.yaml` 设置 `nodeLinker: hoisted`（避免 Windows 下 isolated 布局依赖只链一半）。
+- 包名 `pidanui-browser`，产品名 `PidanUI Browser`，协议 `pidan://`，数据目录 `%APPDATA%\PidanUI Browser\`。品牌、协议、preload 桥（`window.pidan` / `window.pidanPanel`）已从旧项目 Eggy 平移改名，不要混回 `eggy`。
+
+## 常用命令
+
+```bash
+pnpm install        # postinstall 调 tools/install-electron.mjs 安装 Electron 二进制
+pnpm dev            # electron-vite dev（Vite dev server + Electron）
+pnpm build          # electron-vite build → out/
+pnpm start          # electron-vite preview（跑 out/ 产物）
+pnpm lint           # oxlint .
+pnpm typecheck      # tsc -p tsconfig.node.json && tsc -p tsconfig.web.json
+pnpm format         # prettier --write .
+pnpm format:check   # prettier --check .
+pnpm pack / dist / dist:linux
+pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 assets/ui
+```
+
+- 终端若带 `ELECTRON_RUN_AS_NODE=1`，Electron 会退化成 Node，启动前必须 `env -u ELECTRON_RUN_AS_NODE ...`。
+- 自动化截图调试环境变量：`PIDAN_DEBUG=1`、`PIDAN_SHOW=1`（窗口不挪到屏外）、`PIDAN_SHOT=<shell.png>`、`PIDAN_SHOT_PAGE=<page.png>`、`PIDAN_SHOT_MENU=<menu.png>`、`PIDAN_EXEC_SHELL=<js>`、`PIDAN_SHOT_EXTRA=<extra.png>`、`PIDAN_EXEC_EXTRA=<js>`。截图默认落在 `.debug/`（已 gitignore）。`WebContentsView` 的 `capturePage` 在透明窗口里可能报 `UnknownVizError`，`debug.ts` 已带 CDP 兜底。
+
+## 架构速览
+
+- `src/main/index.ts`：入口。先 `registerSchemes()`，再 `app.whenReady()` → 载入 store、session、协议、IPC、面板、滚动条、DevTools 皮肤、快捷键、主窗口。
+- `src/main/protocol.ts`：`pidan://` 协议。
+  - 开发期（存在 `ELECTRON_RENDERER_URL`）：`/api/*`、`/icon/*`、`/exticon/*`、`/asset/*` 自己处理，其余代理到 Vite；`pidan://app/shell/index.html`、`pidan://app/panel/index.html`、`pidan://<page>/` 分别映射到 Vite 的 `shell/index.html`、`panel/index.html`、`pages/<page>.html`。
+  - 生产期：从 `out/renderer` 读文件；`/assets/*` 是 Vite 产物；内部页 `pidan://<page>/` → `out/renderer/pages/<page>.html`；`pidan://app/...` → 对应目录。HTML 响应带 CSP（生产严格、开发放宽到 Vite HMR）。
+- `src/main/window.ts`：多窗口记录、内容区布局（`chromeHeight` / `sideWidth` 由外壳上报）、无边框缩放、状态快照 `ui:state`。
+- `src/main/tabs.ts`：`TabManager`，`WebContentsView` 标签、导航历史、错误页、休眠 / 唤醒（`PIDAN_SLEEP_MIN` 可调试）。
+- `src/main/ipc.ts`：`ui:action` 的动作表（标签、导航、窗口、查找、缩放、书签、菜单、建议、扩展弹窗等）。
+- `src/main/api.ts`：内部页 `/api/*` 路由（主题、设置、历史、书签、下载、扩展、同步、密码库、隐私、更新等）。
+- `src/main/store/*`：JSON 存储（settings / theme、history、bookmarks、downloads），写入有防抖，退出前 `flush()`。
+- `src/main/extensions.ts` + `crx.ts`：扩展加载、工具栏图标、popup、crx / zip 解包安装、商店拉取。
+- `src/main/vault.ts`：密码库（PBKDF2-SHA256 150k 次 → AES-256-GCM → safeStorage 包一层）。
+- `src/main/session.ts`：`persist:pidan` 与 `incognito-pidan` 分区、UA、权限默认策略与站点规则。
+- `src/main/update.ts`：GitHub Release 检查 + 镜像下载 + 静默安装；仓库常量 `PidanUI-Team/PidanUI-Browser`。
+- `src/preload/shell.ts` 暴露 `window.pidan`（`action` / `chromeHeight` / `ready` / `onState` / `onCommand` / `platform`）；`src/preload/panel.ts` 暴露 `window.pidanPanel`。两者 sandbox 下运行，构建为 CJS 到 `out/preload/{shell,panel}.js`。
+- `src/renderer/shell/ShellApp.vue`：外壳全部交互（标签拖拽、地址栏收缩 / 展开、建议、查找、加载文案轮换、书签栏、扩展栏、缩放热区）。`shell.css` 里 `body.vertical` 控制纵向侧栏。
+- `src/renderer/pages/main.ts`：按 `<body data-page="...">` 选择 `views/*View.vue`，并全局挂 `UiDialog`。每个内部页是独立 HTML 入口（`src/renderer/pages/<name>.html`），构建为 `out/renderer/pages/<name>.html`。
+- `src/renderer/pages/pages.css`、`shell/shell.css`、`panel/panel.css`、`bookmark/bookmark.css`：从旧项目平移的基础样式，配合 Tailwind 工具类使用；Tailwind 入口是 `src/renderer/styles/tailwind.css`（`@import "tailwindcss"; @source ...`）。
+
+## 必须遵守的约定
+
+1. **分号**：语句结束必须有分号（Prettier `semi: true`）。提交前跑 `pnpm format`，保证 `pnpm format:check` 通过。
+2. **Lint**：`pnpm lint` 必须 0 error。oxlint 当前把 `unicorn(no-useless-spread)`、`unicorn(no-useless-fallback-in-spread)` 当 correctness 错误：不要写 `[...arr]` 这种无意义拷贝（用 `arr.slice()`），也不要在对象展开里写 `...(x || {})`（用 `Object.assign({}, x)`）。
+3. **TypeScript**：TS 7 已移除 `baseUrl`，路径别名写在 `paths` 里且用相对路径（`./src/...`）。`vue-tsc` 不兼容 TS 7，渲染层类型检查用 `tsc -p tsconfig.web.json`（`.vue` 由 `shims-vue.d.ts` 声明为 `DefineComponent`）。主进程 / preload 的 tsconfig 是 `tsconfig.node.json`。
+4. **Vue 资源 URL**：`electron.vite.config.ts` 里 `@vitejs/plugin-vue` 显式关闭了 `transformAssetUrls`。模板里的 `/icon/...`、`/asset/...` 是运行时由 `pidan://` 协议动态提供的，**不要**让 Vite 在构建期解析；不要改回默认值，也不要把它们改成 `import` 资源。
+5. **内部页链接**：内部页面之间用规范地址 `pidan://settings/` 这类绝对链接；旧式 `/settings.html` 会被协议 302 到规范地址。访问网页才用 `location.href = url`。
+6. **主题**：颜色 / 圆角真值只在 `theme/theme.json`，用户覆盖写 `userData/theme.json`。CSS 变量由 `applyTheme`（外壳）与 `applyThemeVars`（内部页）注入；新增主题字段要同时改 `src/shared/types.ts`、`settings.ts` 的 `loadTheme` 合并列表。
+7. **新页面 / 新入口**：内部页要同时加 `src/renderer/pages/<name>.html`、`views/<Name>View.vue`、`pages/main.ts` 的 registry、`electron.vite.config.ts` 的 `pageEntries`、`protocol.ts` 的 `PAGES`。新增 Vite 入口 key 不要重名（曾因 `bookmark` 同时用作弹窗入口与页面入口导致弹窗产物被覆盖，弹窗入口 key 现为 `bookmark-dialog`，页面 key 带 `page-` 前缀）。
+8. **图标**：`/icon/<用途>` 由 `icons.ts` 扫描 `assets/ui`（优先）与 `icons/`；命名 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）。缺图回退内置 SVG。小尺寸位置用 `/icon/plain/<用途>` 强制线稿。新增用途要补 `ALIASES` / `PATHS`。
+9. **素材**：运行时图片统一 WebP（`assets/ui`、`assets/mascot`、`assets/scroll`、`assets/logo`）。仅 `assets/brand/pidan.png`、`assets/brand/pidan.ico`、`build/icon.png` 保留 PNG / ICO 供窗口与 electron-builder 使用。转图命令：`ffmpeg -y -i in.png -c:v libwebp -quality 86 -compression_level 6 -preset picture out.webp`。新增蛋仔 / 序列帧 / 滚动条图都要同步改引用后缀（`MascotEgg.vue`、`scrollbars.ts`、`protocol.ts` 的 logo、`AboutView.vue`、`ThemeView.vue`）。
+10. **窗口与协议**：不要随便改 `pidan://` scheme 名、`persist:pidan` / `incognito-pidan` 分区名、`appId`、`productName`、`main` 字段、preload 输出文件名（主进程按 `out/preload/shell.js`、`out/preload/panel.js` 引用）。
+11. **安全**：内部页没有 Node 能力；`contextIsolation: true`、`sandbox: true`、`nodeIntegration: false` 不要放宽。preload 只暴露白名单方法。CSP 由协议响应头注入，不要在 HTML 里加会冲突的 meta CSP。
+12. **格式 / 构建**：`out/`、`dist/`、`.debug/`、`node_modules/` 不入库。`assets/`、`build/`、`theme/`、`pnpm-lock.yaml` 在 `.prettierignore` 里，不要对它们跑 Prettier。
+
+## 提交与协作
+
+- 分支：`feat/stage-one` 上开发；不直接推 `main` / `master`，合并走 PR。
+- 提交信息用中文，带 `feat:` / `fix:` / `style:` / `refactor:` / `chore:` / `docs:` 前缀；正文说明为什么与影响面，不要用反引号包代码片段。
+- **分阶段提交**：按「工程配置 → 主进程 / preload → 渲染层 → 文档 → 素材」拆分提交；**图片素材留到收尾提交**。每次 `git add` 用具体路径，不要 `git add -A` 把图片混进代码提交。
+- 提交前至少跑通：`pnpm format:check`、`pnpm lint`、`pnpm typecheck`、`pnpm build`；改了 UI 再按 `README` 的调试变量截图核对。CI 目前只有 `Lint & Typecheck` 与 `Prettier`，构建 / 发布 CI 暂未引入，不要擅自加 `build.yml`。
+- 依赖变更必须同时提交 `pnpm-lock.yaml`（CI 用 `--frozen-lockfile`）。改 `electron.vite.config.ts` 后先 `pnpm build` 验证产物齐全（尤其是 `out/renderer/bookmark/index.html`、`out/renderer/pages/*.html`）。
+- 不要用 `git checkout <file>` / `git restore` 撤临时改动；要撤就精确编辑或先提交。
+
+## 已知坑
+
+- `electron-vite` 的 renderer 多入口 key 冲突会导致某个 HTML 不产出（见第 7 条）。
+- Vite 会把 Vue 模板里的静态 `src="/icon/..."` 当构建期资源解析，必须保持 `transformAssetUrls: false`。
+- 开发期 CSP 只允许 `http://localhost:5173` 与 `ws://localhost:5173`；改 dev server 端口要同步改 `electron.vite.config.ts` 与 `protocol.ts`。
+- `app.getAppPath()` 在开发期是项目根，打包后是 asar 根；`theme/`、`assets/`、`out/renderer` 都按它拼接，所以 `electron-builder.yml` 的 `files` 必须包含 `out/**/*`、`assets/**/*`、`theme/**/*`、`package.json`。
+- `session.getAllExtensions()` 在 Electron 45 有弃用警告但功能正常；迁移到 `session.extensions.getAllExtensions()` 时注意 `loadExtension` / `removeExtension` 的返回结构。
