@@ -19,7 +19,7 @@ PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + Type
 - 扩展：支持 crx / zip / 已解压目录安装，支持按 Chrome 商店 / Edge 加载项链接或 32 位 ID 直装
 - 页面内查找、缩放、DevTools、打印、原生右键菜单（自绘面板）
 - Chrome 同款快捷键
-- 无边框透明窗口 + 圆角 + 自绘缩放热区
+- 系统窗口外框 + 隐藏标题栏 + 自绘标题栏按钮（保留最大化 / 最小化 / 贴靠原生动画）
 - 自定义 `pidan://` 协议承载外壳、内部页面与 `/api/*`
 - 本地加密密码库（PBKDF2-SHA256 + AES-256-GCM + safeStorage）
 - 隐私与安全：缓存 / Cookie / 站点数据清理、站点权限规则与请求日志
@@ -121,8 +121,7 @@ tools/               Electron 二进制安装、图标生成脚本
 
 - **DRM 加密流媒体不可用**（Netflix、部分会员片源）：Electron 不带 Widevine，无解
 - 扩展的 `chrome.action` 弹出面板宿主已实现，但部分商店扩展仍依赖 Chromium 安装通道
-- 透明无边框窗口在 Windows 上没有系统投影，缩放热区是自绘的
-- 如果 Electron 版本支持 `View.setBorderRadius`，内容区会走真圆角；否则回退成外壳圆角 + 内容留边
+- 窗口使用 `frame: true` + `titleBarStyle: 'hidden'`，由系统绘制外框与投影；自绘标题栏按钮保留，缩放 / 贴靠 / 最大化最小化动画由 Windows 提供，因此不再有透明窗口圆角与自绘缩放热区
 
 ## 数据位置
 

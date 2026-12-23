@@ -25,7 +25,7 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 ```
 
 - 终端若带 `ELECTRON_RUN_AS_NODE=1`，Electron 会退化成 Node，启动前必须 `env -u ELECTRON_RUN_AS_NODE ...`。
-- 自动化截图调试环境变量：`PIDAN_DEBUG=1`、`PIDAN_SHOW=1`（窗口不挪到屏外）、`PIDAN_SHOT=<shell.png>`、`PIDAN_SHOT_PAGE=<page.png>`、`PIDAN_SHOT_MENU=<menu.png>`、`PIDAN_EXEC_SHELL=<js>`、`PIDAN_SHOT_EXTRA=<extra.png>`、`PIDAN_EXEC_EXTRA=<js>`。截图默认落在 `.debug/`（已 gitignore）。`WebContentsView` 的 `capturePage` 在透明窗口里可能报 `UnknownVizError`，`debug.ts` 已带 CDP 兜底。
+- 自动化截图调试环境变量：`PIDAN_DEBUG=1`、`PIDAN_SHOW=1`（窗口不挪到屏外）、`PIDAN_SHOT=<shell.png>`、`PIDAN_SHOT_PAGE=<page.png>`、`PIDAN_SHOT_MENU=<menu.png>`、`PIDAN_EXEC_SHELL=<js>`、`PIDAN_SHOT_EXTRA=<extra.png>`、`PIDAN_EXEC_EXTRA=<js>`。截图默认落在 `.debug/`（已 gitignore）。`WebContentsView` 的 `capturePage` 偶发 `UnknownVizError`，`debug.ts` 已带 CDP 兜底。
 
 ## 架构速览
 
@@ -33,7 +33,7 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 - `src/main/protocol.ts`：`pidan://` 协议。
   - 开发期（存在 `ELECTRON_RENDERER_URL`）：`/api/*`、`/icon/*`、`/exticon/*`、`/asset/*` 自己处理，其余代理到 Vite；`pidan://app/shell/index.html`、`pidan://app/panel/index.html`、`pidan://<page>/` 分别映射到 Vite 的 `shell/index.html`、`panel/index.html`、`pages/<page>.html`。
   - 生产期：从 `out/renderer` 读文件；`/assets/*` 是 Vite 产物；内部页 `pidan://<page>/` → `out/renderer/pages/<page>.html`；`pidan://app/...` → 对应目录。HTML 响应带 CSP（生产严格、开发放宽到 Vite HMR）。
-- `src/main/window.ts`：多窗口记录、内容区布局（`chromeHeight` / `sideWidth` 由外壳上报）、无边框缩放、状态快照 `ui:state`。
+- `src/main/window.ts`：多窗口记录、内容区布局（`chromeHeight` / `sideWidth` 由外壳上报）、系统窗口外框与状态快照 `ui:state`。
 - `src/main/tabs.ts`：`TabManager`，`WebContentsView` 标签、导航历史、错误页、休眠 / 唤醒（`PIDAN_SLEEP_MIN` 可调试）。
 - `src/main/ipc.ts`：`ui:action` 的动作表（标签、导航、窗口、查找、缩放、书签、菜单、建议、扩展弹窗等）。
 - `src/main/api.ts`：内部页 `/api/*` 路由（主题、设置、历史、书签、下载、扩展、同步、密码库、隐私、更新等）。
@@ -43,7 +43,7 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 - `src/main/session.ts`：`persist:pidan` 与 `incognito-pidan` 分区、UA、权限默认策略与站点规则。
 - `src/main/update.ts`：GitHub Release 检查 + 镜像下载 + 静默安装；仓库常量 `PidanUI-Team/PidanUI-Browser`。
 - `src/preload/shell.ts` 暴露 `window.pidan`（`action` / `chromeHeight` / `ready` / `onState` / `onCommand` / `platform`）；`src/preload/panel.ts` 暴露 `window.pidanPanel`。两者 sandbox 下运行，构建为 CJS 到 `out/preload/{shell,panel}.js`。
-- `src/renderer/shell/ShellApp.vue`：外壳全部交互（标签拖拽、地址栏收缩 / 展开、建议、查找、加载文案轮换、书签栏、扩展栏、缩放热区）。scoped Sass 里的 `body.vertical` 控制纵向侧栏。
+- `src/renderer/shell/ShellApp.vue`：外壳全部交互（标签拖拽、地址栏收缩 / 展开、建议、查找、加载文案轮换、书签栏、扩展栏、标题栏双击最大化）。scoped Sass 里的 `body.vertical` 控制纵向侧栏。
 - `src/renderer/pages/main.ts`：按 `<body data-page="...">` 选择 `views/*View.vue`，并全局挂 `UiDialog`。每个内部页是独立 HTML 入口（`src/renderer/pages/<name>.html`），构建为 `out/renderer/pages/<name>.html`。
 - `src/renderer/styles/global.scss`：全局主题变量与文档重置；`src/renderer/styles/_page.scss`：内部页共享 scoped mixin。其余样式全部写在对应 Vue 组件的 `<style lang="scss" scoped>` 中，不再使用全局组件 CSS 或 Tailwind 工具类。
 
@@ -80,5 +80,5 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 - 开发期 CSP 只允许 `http://localhost:5173` 与 `ws://localhost:5173`；改 dev server 端口要同步改 `electron.vite.config.ts` 与 `protocol.ts`。
 - 开发期 `pidan://<page>/` 代理 Vite 的 `/pages/<page>.html`，但 HTML 里的相对 `./main.ts` 会按外层地址解析成 `pidan://<page>/main.ts`；`protocol.ts` 必须把它映射到 `/pages/main.ts`，书签弹窗同理映射到 `/bookmark/main.ts`，否则 Vue 不会挂载。
 - `app.getAppPath()` 在开发期是项目根，打包后是 asar 根；`theme/`、`assets/`、`out/renderer` 都按它拼接，所以 `electron-builder.yml` 的 `files` 必须包含 `out/**/*`、`assets/**/*`、`theme/**/*`、`package.json`。
-- 透明窗口里外壳与网页是两个原生 View；外壳加载、网页加载完成和窗口显示时都要调用 `TabManager.raise()`，确保 `WebContentsView` 位于最上层。外壳 `.pageframe` 只画边框，不能用不透明底色遮住内容层。
+- 外壳与网页是两个原生 View；外壳加载、网页加载完成和窗口显示时都要调用 `TabManager.raise()`，确保 `WebContentsView` 位于最上层。窗口使用 `frame: true` + `titleBarStyle: 'hidden'`，由系统绘制外框、投影和缩放 / 最大化最小化动画，自绘标题栏按钮保留，不再使用 `transparent: true`、自绘缩放热区与 `.pageframe`。
 - `session.getAllExtensions()` 在 Electron 45 有弃用警告但功能正常；迁移到 `session.extensions.getAllExtensions()` 时注意 `loadExtension` / `removeExtension` 的返回结构。
