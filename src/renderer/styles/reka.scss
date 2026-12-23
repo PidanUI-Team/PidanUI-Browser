@@ -1,0 +1,330 @@
+// Reka UI 基础外观：只定义各页面共用的控件骨架，特殊造型留在组件 scoped Sass。
+// Reka 的弹出层会传送到 body，因此这些类必须放在全局样式中才能命中。
+
+.btn {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+
+  &:hover {
+    border-color: var(--primary-deep);
+    background: var(--surface-alt);
+  }
+
+  &.primary {
+    border-color: var(--primary-deep);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-deep) 100%);
+    font-weight: 600;
+  }
+
+  &.ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-dim);
+
+    &:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+  }
+
+  &.sm {
+    height: 24px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+}
+
+.field {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+
+  &:focus {
+    border-color: var(--primary-deep);
+    box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.16);
+  }
+}
+
+select.field {
+  cursor: pointer;
+}
+
+.rk-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.rk-layer {
+  z-index: 320;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgba(74, 63, 53, 0.16);
+  animation: rk-fade 120ms ease;
+}
+
+.rk-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: rgba(74, 63, 53, 0.18);
+  backdrop-filter: blur(2px);
+  animation: rk-fade 120ms ease;
+}
+
+.rk-dialog-content {
+  width: 372px;
+  max-width: calc(100vw - 48px);
+  padding: 18px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgba(74, 63, 53, 0.2);
+  animation: rk-fade 140ms ease;
+}
+
+.rk-dialog-title {
+  margin-bottom: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.rk-dialog-desc {
+  color: var(--text-dim);
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.rk-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.rk-popover-content {
+  min-width: 180px;
+  padding: 6px;
+}
+
+.rk-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 120px;
+  cursor: pointer;
+
+  &[data-placeholder] {
+    color: var(--text-dim);
+  }
+}
+
+.rk-select-content {
+  min-width: var(--reka-select-trigger-width);
+  max-height: 280px;
+  padding: 4px;
+}
+
+.rk-select-viewport {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rk-select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  outline: none;
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+
+  &[data-highlighted] {
+    background: var(--surface-alt);
+  }
+
+  &[data-state='checked'] {
+    color: var(--primary-deep);
+  }
+}
+
+.rk-select-icon {
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+}
+
+.rk-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex: 0 0 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--line);
+  cursor: pointer;
+  transition: background 160ms ease;
+
+  &[data-state='checked'] {
+    background: var(--primary-deep);
+  }
+}
+
+.rk-switch-thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  transition: transform 180ms var(--spring);
+  transform: translateX(2px);
+
+  &[data-state='checked'] {
+    transform: translateX(20px);
+  }
+}
+
+.rk-checkbox {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: #fff;
+  cursor: pointer;
+
+  &[data-state='checked'],
+  &[data-state='indeterminate'] {
+    border-color: var(--primary-deep);
+    background: var(--primary-deep);
+  }
+}
+
+.rk-checkbox-indicator {
+  display: grid;
+  place-items: center;
+}
+
+.rk-slider-root {
+  position: relative;
+  display: flex;
+  width: 150px;
+  height: 22px;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.rk-slider-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  flex-grow: 1;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.rk-slider-range {
+  position: absolute;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary-deep);
+}
+
+.rk-slider-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--primary-deep);
+  box-shadow: 0 1px 3px rgba(74, 63, 53, 0.2);
+  outline: none;
+}
+
+.rk-tooltip-content {
+  padding: 5px 9px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.rk-menu-content {
+  min-width: 180px;
+  padding: 5px;
+}
+
+.rk-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  outline: none;
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+
+  &[data-highlighted] {
+    background: var(--surface-alt);
+  }
+
+  &[data-disabled] {
+    opacity: 0.36;
+    pointer-events: none;
+  }
+}
+
+.rk-menu-separator {
+  height: 1px;
+  margin: 5px 10px;
+  background: var(--line);
+}
+
+@keyframes rk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

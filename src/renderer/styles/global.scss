@@ -1,4 +1,6 @@
-// 全应用共享的默认主题变量与文档重置。组件外观一律下沉到 scoped Sass。
+// 全应用共享的默认主题变量、文档重置与 Reka UI 基础控件外观。
+// 页面专属外观仍一律下沉到 scoped Sass。
+@use './reka';
 :root {
   --primary: #ffe168;
   --primary-deep: #f5c518;

@@ -6,3 +6,4 @@ nodeLinker: hoisted
 # 这里仅显式拒绝 electron-builder 可选依赖 electron-winstaller 的构建脚本
 allowBuilds:
   electron-winstaller: false
+  '@parcel/watcher': false

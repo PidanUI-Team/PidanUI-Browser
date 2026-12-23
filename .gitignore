@@ -16,7 +16,7 @@ Thumbs.db
 .vs/
 
 # 图标源图暂存（只保留 assets/ui 下的成品）
-icons/
+/icons/
 tools/montage/
 debug-crop*.png
 预览-*.png
