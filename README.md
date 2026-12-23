@@ -118,7 +118,7 @@ tools/               Electron 二进制安装、图标生成脚本
 
 运行时素材已统一转为 WebP（`assets/ui`、`assets/mascot`、`assets/logo`），体积由约 3.8 MB 降到约 0.9 MB（运行时图片约 0.6 MB）；只有打包链路需要的 `assets/brand/pidan.png`、`assets/brand/pidan.ico` 与 `build/icon.png` 保留 PNG / ICO。
 
-图标分两层：工具栏、设置项、菜单、状态提示等通用线性图标用 `@iconify/vue` 渲染 Lucide（`import { UiIcon } from '@/icons'`），图标数据由 `pnpm icons:lucide` 按 `tools/lucide-icons.json` 从 `@iconify-json/lucide` 抽成 `src/renderer/icons/lucide.json` 子集，运行时不请求 Iconify API；标签页图标在站点有真实 favicon 时仍显示图片，内部页按路由映射 Lucide 图标，无 favicon 的外站回退 `lucide:globe`；品牌素材、favicon、扩展图标与蛋仔装饰继续走 `/icon/<用途>`，按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认，缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
+图标分两层：工具栏、设置项、菜单、状态提示等通用线性图标用 `@iconify/vue` 渲染 Lucide（`import { UiIcon } from '@/icons'`），图标数据由 `pnpm icons:lucide` 按 `tools/lucide-icons.json` 从 `@iconify-json/lucide` 抽成 `src/renderer/icons/lucide.json` 子集，运行时不请求 Iconify API；标签页图标在站点有真实 favicon 时仍显示图片，没有 favicon 时依次从 head 的 `link` 图标、专用 icon meta（`name=icon`、`msapplication-*`）和社交图（`og:image` / `twitter:image`）兜底，仍无则回退 `lucide:globe`；内部页按路由映射 Lucide 图标，品牌素材、favicon、扩展图标与蛋仔装饰继续走 `/icon/<用途>`，按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认，缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
 
 ## 已知限制
 
