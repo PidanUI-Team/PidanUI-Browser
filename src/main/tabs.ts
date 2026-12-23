@@ -17,6 +17,8 @@ export interface TabRecord {
   url: string;
   display: string;
   favicon: string | null;
+  // 图标是否来自页面 head 的显式声明；用于挡住 Chromium 对根目录 favicon.ico 的默认猜测
+  faviconDeclared: boolean;
   loading: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
@@ -40,6 +42,101 @@ export function displayUrl(url: string): string {
   const paged = /^pidan:\/\/app\/pages\/([^/?#]+?)(\.html)?([?#].*)?$/.exec(url);
   if (paged) return 'pidan://' + paged[1];
   return url;
+}
+
+// page-favicon-updated 只会带上 Chromium 认得的 favicon；部分站点只在 head 里用 meta 声明图标，
+// 加载完成后按「link 图标 → 专用 icon meta → 社交预览图」的顺序兜底读一次。
+const META_ICON_SCRIPT = `(() => {
+  const base = document.baseURI;
+  const resolve = (raw) => {
+    const v = (raw || '').trim();
+    if (!v) return '';
+    try {
+      const u = new URL(v, base);
+      if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
+      if (u.protocol === 'data:' && /^data:image\\//i.test(u.href)) return u.href;
+    } catch {}
+    return '';
+  };
+  const fromLink = (rels) => {
+    for (const rel of rels) {
+      for (const el of document.querySelectorAll('link[rel][href]')) {
+        const tokens = (el.getAttribute('rel') || '').toLowerCase().split(/\\s+/);
+        if (tokens.includes(rel)) {
+          const url = resolve(el.getAttribute('href'));
+          if (url) return url;
+        }
+      }
+    }
+    return '';
+  };
+  const fromMeta = (selector) => {
+    for (const el of document.querySelectorAll(selector)) {
+      const url = resolve(el.getAttribute('content'));
+      if (url) return url;
+    }
+    return '';
+  };
+  const collect = () =>
+    fromLink(['icon', 'apple-touch-icon', 'apple-touch-icon-precomposed', 'mask-icon']) ||
+    fromMeta('meta[name="icon" i], meta[property="icon" i]') ||
+    fromMeta(
+      'meta[name="msapplication-TileImage" i], meta[name="msapplication-square310x310logo" i], meta[name="msapplication-square150x150logo" i], meta[name="msapplication-square70x70logo" i], meta[name="msapplication-wide310x150logo" i]',
+    ) ||
+    fromMeta(
+      'meta[property="og:image" i], meta[property="og:image:url" i], meta[property="og:image:secure_url" i], meta[name="twitter:image" i], meta[name="twitter:image:src" i], meta[itemprop="image" i], meta[name="image" i], meta[name="thumbnail" i]',
+    ) ||
+    '';
+  const first = collect();
+  if (first) return Promise.resolve(first);
+  // 前端框架可能在 load 之后才把 icon meta 写进 head，观察一段时间而不是只读一次
+  return new Promise((done) => {
+    const root = document.head || document.documentElement;
+    if (!root || typeof MutationObserver === 'undefined') {
+      done('');
+      return;
+    }
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      obs.disconnect();
+      clearTimeout(timer);
+      done(value);
+    };
+    const check = () => {
+      const value = collect();
+      if (value) finish(value);
+    };
+    const obs = new MutationObserver(check);
+    obs.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['content', 'href', 'rel', 'name', 'property', 'itemprop'],
+    });
+    const timer = setTimeout(() => finish(collect()), 2500);
+  });
+})()`;
+
+async function readMetaIcon(wc: WebContents): Promise<string | null> {
+  try {
+    const result: unknown = await wc.executeJavaScript(META_ICON_SCRIPT, false);
+    return typeof result === 'string' && result ? result : null;
+  } catch {
+    return null;
+  }
+}
+
+// Chromium 在页面没写图标时会直接猜站点根目录的 /favicon.ico（哪怕它 404）
+function isRootFaviconGuess(icon: string, pageUrl: string): boolean {
+  try {
+    const a = new URL(icon);
+    const b = new URL(pageUrl);
+    return a.origin === b.origin && a.pathname === '/favicon.ico' && !a.search && !a.hash;
+  } catch {
+    return false;
+  }
 }
 
 export function looksLikeUrl(input: string): boolean {
@@ -152,6 +249,7 @@ export class TabManager {
       url,
       display: displayUrl(url),
       favicon: null,
+      faviconDeclared: false,
       loading: false,
       canGoBack: false,
       canGoForward: false,
@@ -455,7 +553,10 @@ export class TabManager {
 
     wc.on('page-favicon-updated', (_e, favicons) => {
       if (favicons && favicons.length) {
-        tab.favicon = favicons[0];
+        const next = favicons[0];
+        // 页面 head 已经声明了 icon（含 meta）时，不允许根目录 favicon.ico 的默认猜测盖掉它
+        if (tab.faviconDeclared && isRootFaviconGuess(next, tab.url)) return;
+        tab.favicon = next;
         this.changed();
       }
     });
@@ -474,6 +575,7 @@ export class TabManager {
 
     wc.on('did-finish-load', () => {
       if (tab.id === this.activeId) this.raise();
+      void this.loadMetaIcon(tab);
     });
 
     wc.on('did-navigate', (_e, url) => {
@@ -481,6 +583,7 @@ export class TabManager {
       if (!/\/pages\/error\.html/.test(url)) {
         tab.display = displayUrl(url);
         tab.favicon = null;
+        tab.faviconDeclared = false;
       }
       tab.isInternal = url.startsWith('pidan://');
       this.updateNav(tab);
@@ -534,6 +637,23 @@ export class TabManager {
     wc.on('leave-html-full-screen', () => {
       this.win.setFullScreen(false);
     });
+  }
+
+  // 从页面 head 的 icon 声明（link / meta）兜底；Chromium 的根目录 favicon.ico 猜测优先级最低，
+  // 页面加载后再观察一段时间，等前端框架把 icon meta 注入 head
+  private async loadMetaIcon(tab: TabRecord): Promise<void> {
+    const view = tab.view;
+    if (!view) return;
+    const url = tab.url;
+    if (!/^https?:/i.test(url)) return;
+    const hasDeclaredFavicon = () => !!tab.favicon && !isRootFaviconGuess(tab.favicon, url);
+    if (hasDeclaredFavicon()) return;
+    const icon = await readMetaIcon(view.webContents);
+    // 读取期间可能已经跳转、关闭，或被 page-favicon-updated 补上了真实图标
+    if (!icon || tab.view !== view || tab.url !== url || hasDeclaredFavicon()) return;
+    tab.favicon = icon;
+    tab.faviconDeclared = true;
+    this.changed();
   }
 
   serialize(): TabInfo[] {

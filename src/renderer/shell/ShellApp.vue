@@ -106,6 +106,17 @@ function tabIcon(t: TabInfo): string {
   return INTERNAL_TAB_ICONS[host] || 'lucide:globe';
 }
 
+// 站点 favicon 或 meta 图标加载失败（如 404）时退回 Lucide 图标，别留一个破图
+const failedFavicons = ref(new Set<string>());
+
+function hasFavicon(t: TabInfo): boolean {
+  return !!t.favicon && !failedFavicons.value.has(t.favicon);
+}
+
+function onFaviconError(url: string | null): void {
+  if (url) failedFavicons.value.add(url);
+}
+
 /* ---------------- 主题 ---------------- */
 
 function applyTheme(theme: Theme | null | undefined): void {
@@ -620,7 +631,13 @@ onMounted(() => {
               @pointerup="tabPointerEnd"
               @pointercancel="tabPointerEnd"
             >
-              <img v-if="t.favicon" class="tab-fav" :src="t.favicon" alt="" />
+              <img
+                v-if="hasFavicon(t)"
+                class="tab-fav"
+                :src="t.favicon || ''"
+                alt=""
+                @error="onFaviconError(t.favicon)"
+              />
               <UiIcon v-else class="tab-fav" :icon="tabIcon(t)" :width="15" :height="15" />
               <span class="tab-title">{{ t.title || '新标签页' }}</span>
               <button class="tab-close" title="关闭">
