@@ -24,7 +24,7 @@ PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + Type
 - 本地加密密码库（PBKDF2-SHA256 + AES-256-GCM + safeStorage）
 - 隐私与安全：缓存 / Cookie / 站点数据清理、站点权限规则与请求日志
 - 本机账户 + `SyncProvider` 接口（云同步留位）
-- 主题与外观：主色、圆角、侧栏 / 顶部标签栏、图标风格、主页蛋仔、动效开关
+- 主题与外观：深浅模式（跟随系统 / 浅色 / 深色，默认跟随系统）、主色、圆角、侧栏 / 顶部标签栏、图标风格、主页蛋仔、动效开关
 - 自更新：检查 GitHub Release，按镜像下载并静默覆盖安装
 
 ## 开发
@@ -56,7 +56,8 @@ pnpm format:check # Prettier 检查
 - 交互控件优先使用 Reka UI；共用封装在 `components/UiDialog.vue`、`UiSelect.vue`、`UiSwitch.vue`、`UiSlider.vue`、`UiCheckbox.vue`，颜色选择器基于 Reka Popover，不需要重复手写遮罩、定位和键盘逻辑。
 - 通用骨架类（`.btn`、`.field`、`.rk-*`）集中在 `styles/reka.scss`，因为 Reka 弹层会传送到 `body`；组件专属外观仍写在对应 Vue 文件的 `<style lang="scss" scoped>` 中。
 - `styles/global.scss` 只保留主题变量、文档重置、挂载点和 Reka 基础样式入口；`styles/_page.scss` 用 mixin 分发内部页面的共享规则，避免重复维护。
-- 主题变量统一使用 kebab-case，例如 `--primary-deep`、`--surface-alt`、`--text-dim`，与 `applyTheme` / `applyThemeVars` 的注入方式一致。
+- 主题变量统一使用 kebab-case，例如 `--primary-deep`、`--surface-alt`、`--text-dim`，与 `applyTheme` / `applyThemeVars` / `paintTheme` 的注入方式一致。
+- 深浅模式：`theme.appearance.mode` 支持 `system` / `light` / `dark`，默认跟随系统；主进程把它写入 `nativeTheme.themeSource`，渲染层按 `prefers-color-scheme` 解析后用 `theme.dark` 覆盖界面色（主色不变）。`styles/global.scss` 用 `light-dark()` 给首帧兜底，并定义 `--on-primary`、`--shadow`、`--glass*`、`--wash*`、`--scrim`、`--ok-*` / `--warn-*` / `--bad-*` 等语义变量；组件里不要写死浅色字面量。
 - Tailwind CSS 仅作为原型工具，未安装依赖、未接入 Vite，也不要在正式组件里添加工具类。
 - 滚动条使用浏览器默认样式，并由主进程按主题色显式设置 `scrollbar-color`（滑块 `--primary-deep`、轨道 `--surface-alt`）。移除自定义图片样式是因为滚动条比较窄，而滚动条素材比较宽，拉伸后看起来会比较奇怪。
 - 交互控件 hover / active 只保留颜色、边框、透明度等必要反馈，不做位移、缩放或阴影悬浮；蛋仔等装饰元素仍保留动效。
