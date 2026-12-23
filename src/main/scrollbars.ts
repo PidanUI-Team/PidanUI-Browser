@@ -1,47 +1,53 @@
-// 给所有页面（含外壳、内部页、网页）注入蛋仔滚动条
-// 图片转成 data URL 内联，避免 https 站点的 CSP 把 pidan:// 资源挡掉
-import fs from 'node:fs';
-import path from 'node:path';
-import { app } from 'electron';
+// 给所有页面（外壳、内部页、网页）统一注入默认滚动条配色，
+// 不再替换 ::-webkit-scrollbar 图片或尺寸，只显式设置 scrollbar-color。
+import { app, webContents } from 'electron';
 import type { WebContents } from 'electron';
+import * as settings from './store/settings';
 
 let css: string | null = null;
+const injectedKeys = new Map<number, string>();
 
-function build(): string | null {
-  const dir = path.join(app.getAppPath(), 'assets', 'scroll');
-  try {
-    const base = fs.readFileSync(path.join(dir, 'pidan-scroll.css'), 'utf8');
-    const dataUrl = (f: string) =>
-      'data:image/webp;base64,' + fs.readFileSync(path.join(dir, f)).toString('base64');
-    css = base
-      .replace('var(--pidan-fish, none)', `url("${dataUrl('fish.webp')}")`)
-      .replace('var(--pidan-fish-h, none)', `url("${dataUrl('fish-h.webp')}")`)
-      .replace(/var\(--pidan-egg-up, none\)/g, `url("${dataUrl('egg-up.webp')}")`)
-      .replace(/var\(--pidan-egg-down, none\)/g, `url("${dataUrl('egg-down.webp')}")`);
-  } catch (e) {
-    console.warn('[scrollbar]', (e as Error).message);
-    css = null;
-  }
+function build(): string {
+  const color = settings.getTheme().color || {};
+  // 滑块取主题主色深一档，轨道取浅奶油底色，和按钮/卡片配色保持一致。
+  const thumb = color.primaryDeep || '#F5C518';
+  const track = color.surfaceAlt || '#FFF8E1';
+  css = `:root { scrollbar-color: ${thumb} ${track}; }\n`;
   return css;
 }
 
 export function apply(wc: WebContents | null | undefined): void {
   if (!wc || wc.isDestroyed()) return;
-  if (!css) build();
-  if (!css) return;
+  const rule = css || build();
+  const prev = injectedKeys.get(wc.id);
+  if (prev) {
+    wc.removeInsertedCSS(prev).catch(() => {});
+    injectedKeys.delete(wc.id);
+  }
   try {
-    wc.insertCSS(css, { cssOrigin: 'user' }).catch(() => {});
+    wc.insertCSS(rule, { cssOrigin: 'user' })
+      .then((key) => {
+        if (!wc.isDestroyed()) injectedKeys.set(wc.id, key);
+      })
+      .catch(() => {});
   } catch {
     /* 页面可能正在销毁 */
   }
 }
 
+export function refresh(): void {
+  build();
+  for (const wc of webContents.getAllWebContents()) apply(wc);
+}
+
+// 兼容旧调用点（菜单刷新图标资源等）
 export function reloadAsset(): void {
-  css = null;
+  refresh();
 }
 
 export function register(): void {
   app.on('web-contents-created', (_e, wc) => {
     wc.on('did-finish-load', () => apply(wc));
+    wc.on('destroyed', () => injectedKeys.delete(wc.id));
   });
 }

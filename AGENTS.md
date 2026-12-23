@@ -57,11 +57,12 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 6. **主题**：颜色 / 圆角真值只在 `theme/theme.json`，用户覆盖写 `userData/theme.json`。CSS 变量由 `applyTheme`（外壳）与 `applyThemeVars`（内部页）注入，统一使用 kebab-case（如 `--primary-deep`、`--surface-alt`、`--text-dim`）；新增主题字段要同时改 `src/shared/types.ts`、`settings.ts` 的 `loadTheme` 合并列表。
 7. **新页面 / 新入口**：内部页要同时加 `src/renderer/pages/<name>.html`、`views/<Name>View.vue`、`pages/main.ts` 的 registry、`electron.vite.config.ts` 的 `pageEntries`、`protocol.ts` 的 `PAGES`。新增 Vite 入口 key 不要重名（曾因 `bookmark` 同时用作弹窗入口与页面入口导致弹窗产物被覆盖，弹窗入口 key 现为 `bookmark-dialog`，页面 key 带 `page-` 前缀）。
 8. **图标**：`/icon/<用途>` 由 `icons.ts` 扫描 `assets/ui`（优先）与 `icons/`；命名 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）。缺图回退内置 SVG。小尺寸位置用 `/icon/plain/<用途>` 强制线稿。新增用途要补 `ALIASES` / `PATHS`。
-9. **素材**：运行时图片统一 WebP（`assets/ui`、`assets/mascot`、`assets/scroll`、`assets/logo`）。仅 `assets/brand/pidan.png`、`assets/brand/pidan.ico`、`build/icon.png` 保留 PNG / ICO 供窗口与 electron-builder 使用。转图命令：`ffmpeg -y -i in.png -c:v libwebp -quality 86 -compression_level 6 -preset picture out.webp`。新增蛋仔 / 序列帧 / 滚动条图都要同步改引用后缀（`MascotEgg.vue`、`scrollbars.ts`、`protocol.ts` 的 logo、`AboutView.vue`、`ThemeView.vue`）。
+9. **素材**：运行时图片统一 WebP（`assets/ui`、`assets/mascot`、`assets/logo`）。仅 `assets/brand/pidan.png`、`assets/brand/pidan.ico`、`build/icon.png` 保留 PNG / ICO 供窗口与 electron-builder 使用。转图命令：`ffmpeg -y -i in.png -c:v libwebp -quality 86 -compression_level 6 -preset picture out.webp`。新增蛋仔 / 序列帧图都要同步改引用后缀（`MascotEgg.vue`、`protocol.ts` 的 logo、`AboutView.vue`、`ThemeView.vue`）。
 10. **窗口与协议**：不要随便改 `pidan://` scheme 名、`persist:pidan` / `incognito-pidan` 分区名、`appId`、`productName`、`main` 字段、preload 输出文件名（主进程按 `out/preload/shell.js`、`out/preload/panel.js` 引用）。
 11. **安全**：内部页没有 Node 能力；`contextIsolation: true`、`sandbox: true`、`nodeIntegration: false` 不要放宽。preload 只暴露白名单方法。CSP 由协议响应头注入，不要在 HTML 里加会冲突的 meta CSP。
 12. **格式 / 构建**：`out/`、`dist/`、`.debug/`、`node_modules/` 不入库。`assets/`、`build/`、`theme/`、`pnpm-lock.yaml` 在 `.prettierignore` 里，不要对它们跑 Prettier。
 13. **样式**：新样式只写 Vue 组件的 `<style lang="scss" scoped>`；共享页面规则通过 `styles/_page.scss` 的 mixin 注入，`styles/global.scss` 只放主题变量、重置与挂载点。Tailwind CSS 仅用于原型，不要加回依赖、Vite 插件或工具类。
+14. **滚动条**：不再使用自定义图片或 `::-webkit-scrollbar` 伪元素；`src/main/scrollbars.ts` 按当前主题色注入 `:root { scrollbar-color: <primaryDeep> <surfaceAlt>; }`，换主题时调用 `scrollbars.refresh()` 更新所有已打开页面。
 
 ## 提交与协作
 

@@ -1555,10 +1555,6 @@ body.incognito .frame {
   overflow-y: hidden;
 }
 
-.bookmarks::-webkit-scrollbar {
-  height: 0;
-}
-
 .bm {
   display: flex;
   align-items: center;

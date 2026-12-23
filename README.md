@@ -85,7 +85,7 @@ src/renderer/        Vue 3 渲染层
   styles/            global.scss（主题变量与文档重置）、_page.scss（scoped 共享 mixin）
 src/shared/types.ts  主进程与渲染层共用的数据类型
 theme/theme.json     默认主题：配色、圆角、动效、文案、布局、搜索引擎
-assets/              运行时素材（WebP）、滚动条样式、图标与蛋仔
+assets/              运行时素材（WebP）、图标与蛋仔
 build/icon.png       electron-builder 图标
 tools/               Electron 二进制安装、图标生成脚本
 ```
@@ -112,7 +112,7 @@ tools/               Electron 二进制安装、图标生成脚本
 
 ## 素材与图标
 
-运行时素材已统一转为 WebP（`assets/ui`、`assets/mascot`、`assets/scroll`、`assets/logo`），体积由约 3.8 MB 降到约 0.9 MB（运行时图片约 0.6 MB）；只有打包链路需要的 `assets/brand/pidan.png`、`assets/brand/pidan.ico` 与 `build/icon.png` 保留 PNG / ICO。
+运行时素材已统一转为 WebP（`assets/ui`、`assets/mascot`、`assets/logo`），体积由约 3.8 MB 降到约 0.9 MB（运行时图片约 0.6 MB）；只有打包链路需要的 `assets/brand/pidan.png`、`assets/brand/pidan.ico` 与 `build/icon.png` 保留 PNG / ICO。
 
 图标按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认；缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
 

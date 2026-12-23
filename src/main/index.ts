@@ -204,7 +204,7 @@ async function boot(): Promise<void> {
           }
           const r = await Promise.race([
             wc.executeJavaScript(
-              'document.title + " || " + (document.body ? document.body.innerText.replace(/\\s+/g, " ").slice(0, 160) : "no-body") + " || app=" + (document.getElementById("app")?.innerHTML.length ?? -1) + " scripts=" + document.scripts.length + " styles=" + document.styleSheets.length',
+              'document.title + " || " + (document.body ? document.body.innerText.replace(/\\s+/g, " ").slice(0, 160) : "no-body") + " || app=" + (document.getElementById("app")?.innerHTML.length ?? -1) + " scripts=" + document.scripts.length + " styles=" + document.styleSheets.length + " scrollbar=" + getComputedStyle(document.documentElement).scrollbarColor',
             ),
             new Promise((res) => setTimeout(() => res('EXEC-TIMEOUT'), 3000)),
           ]);
