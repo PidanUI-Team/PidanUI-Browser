@@ -61,7 +61,7 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 10. **窗口与协议**：不要随便改 `pidan://` scheme 名、`persist:pidan` / `incognito-pidan` 分区名、`appId`、`productName`、`main` 字段、preload 输出文件名（主进程按 `out/preload/shell.js`、`out/preload/panel.js` 引用）。
 11. **安全**：内部页没有 Node 能力；`contextIsolation: true`、`sandbox: true`、`nodeIntegration: false` 不要放宽。preload 只暴露白名单方法。CSP 由协议响应头注入，不要在 HTML 里加会冲突的 meta CSP。
 12. **格式 / 构建**：`out/`、`dist/`、`.debug/`、`node_modules/` 不入库。`assets/`、`build/`、`theme/`、`pnpm-lock.yaml` 在 `.prettierignore` 里，不要对它们跑 Prettier。
-13. **样式**：新样式只写 Vue 组件的 `<style lang="scss" scoped>`；共享页面规则通过 `styles/_page.scss` 的 mixin 注入，`styles/global.scss` 只放主题变量、重置与挂载点。Tailwind CSS 仅用于原型，不要加回依赖、Vite 插件或工具类。
+13. **样式**：新样式只写 Vue 组件的 `<style lang="scss" scoped>`；共享页面规则通过 `styles/_page.scss` 的 mixin 注入，`styles/global.scss` 只放主题变量、重置与挂载点。Tailwind CSS 仅用于原型，不要加回依赖、Vite 插件或工具类。交互控件 hover / active 只保留颜色、边框、透明度等必要反馈，不做位移、缩放或阴影悬浮；蛋仔等装饰元素除外。
 14. **滚动条**：不再使用自定义图片或 `::-webkit-scrollbar` 伪元素；`src/main/scrollbars.ts` 按当前主题色注入 `:root { scrollbar-color: <primaryDeep> <surfaceAlt>; }`，换主题时调用 `scrollbars.refresh()` 更新所有已打开页面。移除自定义图片样式是因为滚动条比较窄，而滚动条素材比较宽，拉伸后看起来会比较奇怪。
 
 ## 提交与协作

@@ -58,6 +58,7 @@ pnpm format:check # Prettier 检查
 - 主题变量统一使用 kebab-case，例如 `--primary-deep`、`--surface-alt`、`--text-dim`，与 `applyTheme` / `applyThemeVars` 的注入方式一致。
 - Tailwind CSS 仅作为原型工具，未安装依赖、未接入 Vite，也不要在正式组件里添加工具类。
 - 滚动条使用浏览器默认样式，并由主进程按主题色显式设置 `scrollbar-color`（滑块 `--primary-deep`、轨道 `--surface-alt`）。移除自定义图片样式是因为滚动条比较窄，而滚动条素材比较宽，拉伸后看起来会比较奇怪。
+- 交互控件 hover / active 只保留颜色、边框、透明度等必要反馈，不做位移、缩放或阴影悬浮；蛋仔等装饰元素仍保留动效。
 
 ## 构建与打包
 
