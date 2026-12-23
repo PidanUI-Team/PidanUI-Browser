@@ -34,6 +34,7 @@ pnpm icons:lucide   # 按 tools/lucide-icons.json 从 @iconify-json/lucide 抽�
 - `src/main/protocol.ts`：`pidan://` 协议。
   - 开发期（存在 `ELECTRON_RENDERER_URL`）：`/api/*`、`/icon/*`、`/exticon/*`、`/asset/*` 自己处理，其余代理到 Vite；`pidan://app/shell/index.html`、`pidan://app/panel/index.html`、`pidan://<page>/` 分别映射到 Vite 的 `shell/index.html`、`panel/index.html`、`pages/<page>.html`。
   - 生产期：从 `out/renderer` 读文件；`/assets/*` 是 Vite 产物；内部页 `pidan://<page>/` → `out/renderer/pages/<page>.html`；`pidan://app/...` → 对应目录。HTML 响应带 CSP（生产严格、开发放宽到 Vite HMR）。
+- `src/shared/constants.ts`：应用身份常量（`APP_NAME` / `APP_SHORT_NAME` / `APP_SLUG` / `APP_ID` / `APP_VERSION` / `APP_REPO` / `APP_REPO_URL`），版本号直接读取 `package.json`；主进程、渲染层、HTML 模板之外的代码不要再硬编码应用名或仓库地址。`electron-builder.yml` 的 `appId` / `productName` 与静态 HTML 的 `<title>` 仍需手动保持同步。
 - `src/main/window.ts`：多窗口记录、内容区布局（`chromeHeight` / `sideWidth` 由外壳上报）、系统窗口外框与状态快照 `ui:state`。
 - `src/main/tabs.ts`：`TabManager`，`WebContentsView` 标签、导航历史、错误页、休眠 / 唤醒（`PIDAN_SLEEP_MIN` 可调试）。`viewSourceUrl` 给 http/https/file 网页生成 `view-source:` 地址（内部页与源码页自身返回 null）；`looksLikeUrl` / `toUrl` 放行 `view-source:`，地址栏可直接输入源码链接。
 - `src/main/ipc.ts`：`ui:action` 的动作表（标签、导航、窗口、查找、缩放、书签、菜单、建议、扩展弹窗、查看源代码等）。
@@ -44,7 +45,7 @@ pnpm icons:lucide   # 按 tools/lucide-icons.json 从 @iconify-json/lucide 抽�
 - `src/main/extensions.ts` + `crx.ts`：扩展加载、工具栏图标、popup、crx / zip 解包安装、商店拉取。
 - `src/main/vault.ts`：密码库（PBKDF2-SHA256 150k 次 → AES-256-GCM → safeStorage 包一层）。
 - `src/main/session.ts`：`persist:pidan` 与 `incognito-pidan` 分区、UA、权限默认策略与站点规则。
-- `src/main/update.ts`：GitHub Release 检查 + 镜像下载 + 静默安装；仓库常量 `PidanUI-Team/PidanUI-Browser`。
+- `src/main/update.ts`：GitHub Release 检查 + 镜像下载 + 静默安装；仓库与 User-Agent 取自 `@shared/constants` 的 `APP_REPO` / `APP_SLUG`。
 - `src/preload/shell.ts` 暴露 `window.pidan`（`action` / `chromeHeight` / `ready` / `onState` / `onCommand` / `onTheme` / `platform`，书签弹窗复用它的 `onTheme`）；`src/preload/panel.ts` 暴露 `window.pidanPanel`；`src/preload/page.ts` 给标签页 WebContentsView 用，只在 `location.protocol === 'pidan:'` 时暴露 `window.pidanPage.onTheme`，外站页面什么都不挂；它还在 window 捕获阶段接管源码页「自动换行」复选框的 change（Blink 原生监听会调 Electron 未实现的 PersistentRendererPrefsService，触发即崩渲染进程），自己切换 `.source-container table` 的 `line-wrap` 类。三者 sandbox 下运行，构建为 CJS 到 `out/preload/{shell,panel,page}.js`。
 - `src/renderer/shell/ShellApp.vue`：外壳全部交互（标签拖拽、地址栏收缩 / 展开、建议、查找、加载文案轮换、书签栏、扩展栏、标题栏双击最大化）。scoped Sass 里的 `body.vertical` 控制纵向侧栏。
 - `src/renderer/pages/main.ts`：按 `<body data-page="...">` 选择 `views/*View.vue`，并全局挂 `UiDialog`。每个内部页是独立 HTML 入口（`src/renderer/pages/<name>.html`），构建为 `out/renderer/pages/<name>.html`。

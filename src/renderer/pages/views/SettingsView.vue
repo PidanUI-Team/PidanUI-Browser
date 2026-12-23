@@ -5,6 +5,7 @@ import UiSwitch from '@/components/UiSwitch.vue';
 import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import type { AboutInfo, Settings, SyncStatus } from '@shared/types';
+import { APP_NAME } from '@shared/constants';
 
 const NAV = [
   {
@@ -20,7 +21,7 @@ const NAV = [
   {
     go: 'about',
     icon: 'lucide:info',
-    title: '关于 PidanUI Browser',
+    title: `关于 ${APP_NAME}`,
     desc: '版本信息、检查更新',
     ver: true,
   },

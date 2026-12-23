@@ -7,6 +7,7 @@ import * as bookmarks from './store/bookmarks';
 import * as sessionMod from './session';
 import * as appearance from './appearance';
 import type { StateSnapshot, ToolbarExtension, WindowState } from '@shared/types';
+import { APP_NAME, APP_SHORT_NAME } from '@shared/constants';
 
 // 多窗口：普通窗口 + 无痕窗口各自一套标签，统一在 records 里管
 interface WindowRecord {
@@ -100,7 +101,7 @@ export function scheduleState(rec?: WindowRecord | null): void {
     // 窗口标题跟着当前标签页走（自绘标题栏看不到，但任务栏、Alt+Tab、任务管理器都用它）
     const active = r.tabs ? r.tabs.active : null;
     const name = (active && (active.title || active.display)) || '新标签页';
-    const title = r.incognito ? 'PidanUI Browser（无痕） - ' + name : 'PidanUI Browser - ' + name;
+    const title = (r.incognito ? `${APP_NAME}（无痕）` : APP_NAME) + ' - ' + name;
     if (r.win.getTitle() !== title) r.win.setTitle(title);
     if (debug.enabled)
       console.log('[state] send', r.id, 'tabs=' + snap.tabs.length, 'active=' + snap.activeId);
@@ -190,7 +191,7 @@ export function createWindow(opts: { incognito?: boolean; startUrl?: string } = 
     show: false,
     hasShadow: true,
     icon: path.join(app.getAppPath(), 'assets', 'brand', 'pidan.png'),
-    title: incognito ? 'PidanUI · 无痕' : 'PidanUI Browser',
+    title: incognito ? `${APP_SHORT_NAME} · 无痕` : APP_NAME,
     webPreferences: {
       preload: path.join(__dirname, '../preload/shell.js'),
       contextIsolation: true,

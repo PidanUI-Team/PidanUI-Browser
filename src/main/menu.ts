@@ -4,6 +4,7 @@ import * as panel from './panel';
 import * as windowMod from './window';
 import { toUrl, viewSourceUrl, type TabRecord } from './tabs';
 import type { MenuItem } from '@shared/types';
+import { APP_NAME } from '@shared/constants';
 
 type MenuHandler = ((item: MenuItem | null | undefined) => void) | null;
 
@@ -156,7 +157,7 @@ export function appMenuSpec(): { items: MenuItem[]; handlers: MenuHandler[] } {
     if (tabs && source) tabs.create({ url: source, activate: true });
   });
   sep();
-  add({ label: '关于 PidanUI Browser', icon: '/icon/egg' }, () => windowMod.openInternal('about'));
+  add({ label: `关于 ${APP_NAME}`, icon: '/icon/egg' }, () => windowMod.openInternal('about'));
   add({ label: '退出', danger: true }, () => app.quit());
 
   return { items, handlers };

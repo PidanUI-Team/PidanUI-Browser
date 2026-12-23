@@ -16,11 +16,12 @@ import * as scrollbars from './scrollbars';
 import * as appearance from './appearance';
 import * as devtools from './devtools';
 import { showAppMenu } from './menu';
+import { APP_ID, APP_NAME } from '@shared/constants';
 
 registerSchemes();
 
-app.setName('PidanUI Browser');
-if (process.platform === 'win32') app.setAppUserModelId('com.pidanui.browser');
+app.setName(APP_NAME);
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

@@ -14,6 +14,7 @@ import * as shortcuts from './shortcuts';
 import * as update from './update';
 import { getProvider } from './sync';
 import type { AboutInfo, VaultSaveBody } from '@shared/types';
+import { APP_NAME, APP_REPO_URL, APP_VERSION } from '@shared/constants';
 
 export type ApiHandler = (route: string, url: URL, request: Request) => Promise<Response>;
 
@@ -184,14 +185,14 @@ export const handle: ApiHandler = async (route, url, request) => {
 
     case 'about': {
       const info: AboutInfo = {
-        app: app.getVersion(),
-        name: 'PidanUI Browser',
+        app: APP_VERSION,
+        name: APP_NAME,
         electron: process.versions.electron,
         chrome: process.versions.chrome,
         node: process.versions.node,
         platform: process.platform,
         userData: app.getPath('userData'),
-        repo: 'https://github.com/PidanUI-Team/PidanUI-Browser',
+        repo: APP_REPO_URL,
       };
       return json(info);
     }

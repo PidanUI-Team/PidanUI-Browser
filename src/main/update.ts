@@ -6,9 +6,9 @@ import https from 'node:https';
 import { spawn } from 'node:child_process';
 import { app, net } from 'electron';
 import type { UpdateCheckResult, UpdateProgress } from '@shared/types';
+import { APP_REPO, APP_SLUG, APP_VERSION } from '@shared/constants';
 
-const REPO = 'PidanUI-Team/PidanUI-Browser';
-const API_LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
+const API_LATEST = `https://api.github.com/repos/${APP_REPO}/releases/latest`;
 
 // 依次试：直连 → gh-proxy.com → ghfast.top → ghproxy.net → hub.gitmirror.com
 export const MIRRORS = [
@@ -45,7 +45,7 @@ function githubGet(
     const req = https.get(
       url,
       {
-        headers: { 'user-agent': 'PidanUI-Browser', accept: 'application/vnd.github+json' },
+        headers: { 'user-agent': APP_SLUG, accept: 'application/vnd.github+json' },
         timeout,
       },
       (r) => {
@@ -100,7 +100,7 @@ export async function check(): Promise<UpdateCheckResult> {
   return {
     ok: true,
     latest,
-    current: app.getVersion(),
+    current: APP_VERSION,
     publishedAt: j.published_at || null,
     url: j.html_url || null,
     asset: setup ? { name: setup.name, size: setup.size, url: setup.browser_download_url } : null,
@@ -121,7 +121,7 @@ function targetDir(): string {
 function downloadOne(url: string, file: string): Promise<{ size: number }> {
   return new Promise((resolve, reject) => {
     const req = net.request({ url, redirect: 'follow' });
-    req.setHeader('user-agent', 'PidanUI-Browser');
+    req.setHeader('user-agent', APP_SLUG);
     req.on('response', (rawRes) => {
       // Electron 的类型把 net 响应标成 IncomingMessage，但运行时是可读流
       const res = rawRes as unknown as NodeJS.ReadableStream & {
@@ -170,7 +170,7 @@ export async function download(
     error: null,
     startedAt: Date.now(),
   };
-  const name = path.basename(new URL(assetUrl).pathname) || `PidanUI-Browser-${version}-x64.exe`;
+  const name = path.basename(new URL(assetUrl).pathname) || `${APP_SLUG}-${version}-x64.exe`;
   const file = path.join(targetDir(), name);
 
   const fails: string[] = [];

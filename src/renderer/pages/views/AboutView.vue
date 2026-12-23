@@ -4,6 +4,7 @@ import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { fmtDate, mb } from '@/composables/format';
 import type { AboutInfo, UpdateCheckResult, UpdateProgress } from '@shared/types';
+import { APP_NAME, APP_REPO_URL } from '@shared/constants';
 
 const about = ref<AboutInfo | null>(null);
 const latest = ref<UpdateCheckResult | null>(null);
@@ -133,7 +134,7 @@ async function startDownload(): Promise<void> {
 
 function openRepo(): void {
   apiPost('window/openExternal', {
-    url: about.value?.repo || 'https://github.com/PidanUI-Team/PidanUI-Browser',
+    url: about.value?.repo || APP_REPO_URL,
   });
 }
 
@@ -159,7 +160,7 @@ onUnmounted(stopPolling);
       <div class="brand-head">
         <img class="brand-logo" src="/asset/logo/logo.webp" alt="" />
         <div>
-          <h1>PidanUI Browser</h1>
+          <h1>{{ APP_NAME }}</h1>
           <p class="hint">版本 {{ about.app }} · {{ about.platform }}</p>
         </div>
       </div>
