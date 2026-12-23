@@ -24,7 +24,7 @@ PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + Type
 - 本地加密密码库（PBKDF2-SHA256 + AES-256-GCM + safeStorage）
 - 隐私与安全：缓存 / Cookie / 站点数据清理、站点权限规则与请求日志
 - 本机账户 + `SyncProvider` 接口（云同步留位）
-- 主题与外观：深浅模式（跟随系统 / 浅色 / 深色，默认跟随系统）、主色、圆角、侧栏 / 顶部标签栏、图标风格、主页蛋仔、动效开关
+- 主题与外观：深浅模式（跟随系统 / 浅色 / 深色，默认跟随系统）、主色、侧栏 / 顶部标签栏、图标风格、主页蛋仔、动效开关；所有改动即时生效并自动保存（没有保存按钮），窗口沿用系统外框、不提供窗口圆角设置
 - 自更新：检查 GitHub Release，按镜像下载并静默覆盖安装
 
 ## 开发
@@ -72,13 +72,13 @@ pnpm dist         # Windows NSIS 安装包，输出到 dist/
 pnpm dist:linux   # Linux AppImage + deb
 ```
 
-构建产物在 `out/`：`out/main/index.js`、`out/preload/{shell,panel}.js`、`out/renderer/**`。生产模式下 `pidan://` 直接从 `out/renderer` 读文件并附带严格 CSP。
+构建产物在 `out/`：`out/main/index.js`、`out/preload/{shell,panel,page}.js`、`out/renderer/**`。生产模式下 `pidan://` 直接从 `out/renderer` 读文件并附带严格 CSP。
 
 ## 目录
 
 ```
 src/main/            主进程（TypeScript）：窗口、标签、协议、IPC、存储、扩展、隐私、密码库、更新、同步
-src/preload/         shell / panel 两个安全桥（只暴露白名单方法）
+src/preload/         shell / panel / page 三个安全桥（只暴露白名单方法；page 仅对 pidan:// 页面暴露主题推送）
 src/renderer/        Vue 3 渲染层
   shell/             浏览器外壳（标签栏、工具栏、地址栏、查找栏、书签栏、建议列表）
   panel/             自绘菜单面板
@@ -113,19 +113,19 @@ tools/               Electron 二进制安装、图标生成脚本
 | `pidan://about/`      | 关于       |
 | `pidan://error/`      | 加载失败页 |
 
-内部页面通过 `pidan://<host>/api/*` 取数据，不依赖 preload，也拿不到 Node 能力。
+内部页面通过 `pidan://<host>/api/*` 取数据，拿不到 Node 能力；标签页的 `preload/page.js` 只对 `pidan://` 页面暴露 `window.pidanPage.onTheme` 主题推送桥，外站页面不挂任何对象。
 
 ## 素材与图标
 
 运行时素材已统一转为 WebP（`assets/ui`、`assets/mascot`、`assets/logo`），体积由约 3.8 MB 降到约 0.9 MB（运行时图片约 0.6 MB）；只有打包链路需要的 `assets/brand/pidan.png`、`assets/brand/pidan.ico` 与 `build/icon.png` 保留 PNG / ICO。
 
-图标分两层：工具栏、设置项、菜单、状态提示等通用线性图标用 `@iconify/vue` 渲染 Lucide（`import { UiIcon } from '@/icons'`），图标数据由 `pnpm icons:lucide` 按 `tools/lucide-icons.json` 从 `@iconify-json/lucide` 抽成 `src/renderer/icons/lucide.json` 子集，运行时不请求 Iconify API。功能入口图标（标签页、工具栏按钮、设置导航、菜单项、列表图标、密码库锁等）在主题「图标风格」选「彩色」时带彩色圆底与白色描线，底色按原图标包 `assets/ui/1-*.webp` 的背景主色映射（缺失用途沿用琥珀黄回退），选「无色」时去掉圆底并改用深色描线；主题页切换会实时预览，保存后外壳与内部页同步生效。标签页图标在站点有真实 favicon 时仍显示图片，没有 favicon 时依次从 head 的 `link` 图标、专用 icon meta（`name=icon`、`msapplication-*`）和社交图（`og:image` / `twitter:image`）兜底，仍无则回退 `lucide:globe`；内部页按路由映射 Lucide 图标，品牌素材、favicon、扩展图标与蛋仔装饰继续走 `/icon/<用途>`，按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认，缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
+图标分两层：工具栏、设置项、菜单、状态提示等通用线性图标用 `@iconify/vue` 渲染 Lucide（`import { UiIcon } from '@/icons'`），图标数据由 `pnpm icons:lucide` 按 `tools/lucide-icons.json` 从 `@iconify-json/lucide` 抽成 `src/renderer/icons/lucide.json` 子集，运行时不请求 Iconify API。功能入口图标（标签页、工具栏按钮、设置导航、菜单项、列表图标、密码库锁等）在主题「图标风格」选「彩色」时带彩色圆底与白色描线，底色按原图标包 `assets/ui/1-*.webp` 的背景主色映射（缺失用途沿用琥珀黄回退），选「无色」时去掉圆底并改用深色描线；主题页切换即时预览并自动保存，外壳与已打开的内部页同步生效。标签页图标在站点有真实 favicon 时仍显示图片，没有 favicon 时依次从 head 的 `link` 图标、专用 icon meta（`name=icon`、`msapplication-*`）和社交图（`og:image` / `twitter:image`）兜底，仍无则回退 `lucide:globe`；内部页按路由映射 Lucide 图标，品牌素材、favicon、扩展图标与蛋仔装饰继续走 `/icon/<用途>`，按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认，缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
 
 ## 已知限制
 
 - **DRM 加密流媒体不可用**（Netflix、部分会员片源）：Electron 不带 Widevine，无解
 - 扩展的 `chrome.action` 弹出面板宿主已实现，但部分商店扩展仍依赖 Chromium 安装通道
-- 窗口使用 `frame: true` + `titleBarStyle: 'hidden'`，由系统绘制外框与投影；自绘标题栏按钮保留，缩放 / 贴靠 / 最大化最小化动画由 Windows 提供，因此不再有透明窗口圆角与自绘缩放热区
+- 窗口使用 `frame: true` + `titleBarStyle: 'hidden'`，由系统绘制外框与投影；自绘标题栏按钮保留，缩放 / 贴靠 / 最大化最小化动画由 Windows 提供，因此不再有透明窗口圆角、窗口圆角设置与自绘缩放热区
 
 ## 数据位置
 
