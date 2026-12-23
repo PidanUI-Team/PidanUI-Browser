@@ -5,7 +5,7 @@
 ## 项目定位
 
 - Electron 桌面浏览器外壳：不改 Chromium 内核，所有功能在应用层。
-- 技术栈固定：**Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Sass**，构建用 `electron-vite 6.0.0`。Tailwind CSS 仅用于原型，不参与当前构建。
+- 技术栈固定：**Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Sass**，构建用 `electron-vite 6.0.0`；交互控件基于 **Reka UI 2.12.0**，通用线性图标使用 **Iconify Vue + Lucide**。Tailwind CSS 仅用于原型，不参与当前构建。
 - 包管理器：`pnpm@12.18.0`，`pnpm-workspace.yaml` 设置 `nodeLinker: hoisted`（避免 Windows 下 isolated 布局依赖只链一半）。
 - 包名 `pidanui-browser`，产品名 `PidanUI Browser`，协议 `pidan://`，数据目录 `%APPDATA%\PidanUI Browser\`。品牌、协议、preload 桥（`window.pidan` / `window.pidanPanel`）已从旧项目 Eggy 平移改名，不要混回 `eggy`。
 
@@ -22,6 +22,7 @@ pnpm format         # prettier --write .
 pnpm format:check   # prettier --check .
 pnpm pack / dist / dist:linux
 pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 assets/ui
+pnpm icons:lucide   # 按 tools/lucide-icons.json 从 @iconify-json/lucide 抽取图标子集
 ```
 
 - 终端若带 `ELECTRON_RUN_AS_NODE=1`，Electron 会退化成 Node，启动前必须 `env -u ELECTRON_RUN_AS_NODE ...`。
@@ -45,7 +46,9 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 - `src/preload/shell.ts` 暴露 `window.pidan`（`action` / `chromeHeight` / `ready` / `onState` / `onCommand` / `platform`）；`src/preload/panel.ts` 暴露 `window.pidanPanel`。两者 sandbox 下运行，构建为 CJS 到 `out/preload/{shell,panel}.js`。
 - `src/renderer/shell/ShellApp.vue`：外壳全部交互（标签拖拽、地址栏收缩 / 展开、建议、查找、加载文案轮换、书签栏、扩展栏、标题栏双击最大化）。scoped Sass 里的 `body.vertical` 控制纵向侧栏。
 - `src/renderer/pages/main.ts`：按 `<body data-page="...">` 选择 `views/*View.vue`，并全局挂 `UiDialog`。每个内部页是独立 HTML 入口（`src/renderer/pages/<name>.html`），构建为 `out/renderer/pages/<name>.html`。
-- `src/renderer/styles/global.scss`：全局主题变量与文档重置；`src/renderer/styles/_page.scss`：内部页共享 scoped mixin。其余样式全部写在对应 Vue 组件的 `<style lang="scss" scoped>` 中，不再使用全局组件 CSS 或 Tailwind 工具类。
+- `src/renderer/styles/global.scss`：全局主题变量、文档重置与 Reka UI 基础样式入口；`styles/reka.scss`：`.btn`、`.field` 与 Reka 弹出层 / 选择器 / 开关 / 滑块 / 复选框的共用外观（弹层会传送到 body，必须全局定义）；`styles/_page.scss`：内部页共享 scoped mixin。组件专属样式仍写在对应 Vue 文件的 `<style lang="scss" scoped>` 中，不使用 Tailwind 工具类。
+- `src/renderer/components/`：`UiDialog`（Reka Dialog）、`ColorPicker`（Reka Popover）、`UiSelect`（Reka Select）、`UiSwitch`、`UiSlider`、`UiCheckbox` 封装；`MascotEgg` 为品牌装饰。
+- `src/renderer/icons/`：`index.ts` 注册 `lucide.json` 并导出 `UiIcon`；`lucide.json` 由 `tools/extract-lucide.mjs` 生成，只包含 `tools/lucide-icons.json` 列出的图标与别名。
 
 ## 必须遵守的约定
 
@@ -56,12 +59,12 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 5. **内部页链接**：内部页面之间用规范地址 `pidan://settings/` 这类绝对链接；旧式 `/settings.html` 会被协议 302 到规范地址。访问网页才用 `location.href = url`。
 6. **主题**：颜色 / 圆角真值只在 `theme/theme.json`，用户覆盖写 `userData/theme.json`。CSS 变量由 `applyTheme`（外壳）与 `applyThemeVars`（内部页）注入，统一使用 kebab-case（如 `--primary-deep`、`--surface-alt`、`--text-dim`）；新增主题字段要同时改 `src/shared/types.ts`、`settings.ts` 的 `loadTheme` 合并列表。
 7. **新页面 / 新入口**：内部页要同时加 `src/renderer/pages/<name>.html`、`views/<Name>View.vue`、`pages/main.ts` 的 registry、`electron.vite.config.ts` 的 `pageEntries`、`protocol.ts` 的 `PAGES`。新增 Vite 入口 key 不要重名（曾因 `bookmark` 同时用作弹窗入口与页面入口导致弹窗产物被覆盖，弹窗入口 key 现为 `bookmark-dialog`，页面 key 带 `page-` 前缀）。
-8. **图标**：`/icon/<用途>` 由 `icons.ts` 扫描 `assets/ui`（优先）与 `icons/`；命名 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）。缺图回退内置 SVG。小尺寸位置用 `/icon/plain/<用途>` 强制线稿。新增用途要补 `ALIASES` / `PATHS`。
+8. **图标**：工具栏、设置项、菜单、状态提示等通用线性 UI 图标统一用 `@/icons` 的 `UiIcon`（Iconify，Lucide，例如 `<UiIcon icon="lucide:search" :width="16" :height="16" />`）；新增 Lucide 图标要先加进 `tools/lucide-icons.json` 再跑 `pnpm icons:lucide`，不要直接导入整套 `@iconify-json/lucide`，也不要让 Iconify 走在线 API（CSP `connect-src 'self'` 会拦截）。品牌素材、favicon、扩展图标与蛋仔装饰继续走 `/icon/<用途>`：`icons.ts` 扫描 `assets/ui`（优先）与 `icons/`，命名 `1-用途.webp`（彩色）/ `0-用途.webp`（无色），缺图回退内置 SVG；新增用途要补 `ALIASES` / `PATHS`。主进程菜单项里的 `/icon/<用途>` 路径由 `PanelApp.vue` 的 `MENU_ICONS` 映射到 Lucide，新增菜单图标时同步补映射。
 9. **素材**：运行时图片统一 WebP（`assets/ui`、`assets/mascot`、`assets/logo`）。仅 `assets/brand/pidan.png`、`assets/brand/pidan.ico`、`build/icon.png` 保留 PNG / ICO 供窗口与 electron-builder 使用。转图命令：`ffmpeg -y -i in.png -c:v libwebp -quality 86 -compression_level 6 -preset picture out.webp`。新增蛋仔 / 序列帧图都要同步改引用后缀（`MascotEgg.vue`、`protocol.ts` 的 logo、`AboutView.vue`、`ThemeView.vue`）。
 10. **窗口与协议**：不要随便改 `pidan://` scheme 名、`persist:pidan` / `incognito-pidan` 分区名、`appId`、`productName`、`main` 字段、preload 输出文件名（主进程按 `out/preload/shell.js`、`out/preload/panel.js` 引用）。
 11. **安全**：内部页没有 Node 能力；`contextIsolation: true`、`sandbox: true`、`nodeIntegration: false` 不要放宽。preload 只暴露白名单方法。CSP 由协议响应头注入，不要在 HTML 里加会冲突的 meta CSP。
 12. **格式 / 构建**：`out/`、`dist/`、`.debug/`、`node_modules/` 不入库。`assets/`、`build/`、`theme/`、`pnpm-lock.yaml` 在 `.prettierignore` 里，不要对它们跑 Prettier。
-13. **样式**：新样式只写 Vue 组件的 `<style lang="scss" scoped>`；共享页面规则通过 `styles/_page.scss` 的 mixin 注入，`styles/global.scss` 只放主题变量、重置与挂载点。Tailwind CSS 仅用于原型，不要加回依赖、Vite 插件或工具类。交互控件 hover / active 只保留颜色、边框、透明度等必要反馈，不做位移、缩放或阴影悬浮；蛋仔等装饰元素除外。
+13. **样式与控件**：能用 Reka UI 的交互控件（Dialog、Popover、Select、Switch、Checkbox、Slider 等）优先用 Reka 与 `components/Ui*.vue` 封装，不要重新手写弹层、键盘导航或遮罩逻辑；只有品牌化 / 特殊布局部分才手写 CSS。共用骨架类放 `styles/reka.scss`（`.btn`、`.field`、`.rk-*`），页面专属样式写 Vue 组件的 `<style lang="scss" scoped>`，共享页面规则通过 `styles/_page.scss` 的 mixin 注入；`styles/global.scss` 只放主题变量、重置、挂载点与 `@use './reka'`。Tailwind CSS 仅用于原型，不要加回依赖、Vite 插件或工具类。交互控件 hover / active 只保留颜色、边框、透明度等必要反馈，不做位移、缩放或阴影悬浮；蛋仔等装饰元素除外。
 14. **滚动条**：不再使用自定义图片或 `::-webkit-scrollbar` 伪元素；`src/main/scrollbars.ts` 按当前主题色注入 `:root { scrollbar-color: <primaryDeep> <surfaceAlt>; }`，换主题时调用 `scrollbars.refresh()` 更新所有已打开页面。移除自定义图片样式是因为滚动条比较窄，而滚动条素材比较宽，拉伸后看起来会比较奇怪。
 
 ## 提交与协作

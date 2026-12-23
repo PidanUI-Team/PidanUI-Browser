@@ -8,7 +8,7 @@
 [![Sass](https://img.shields.io/badge/Sass-scoped-CC6699?logo=sass&logoColor=white)](https://sass-lang.com/)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-orange)
 
-PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Sass** 的定制浏览器外壳。不改 Chromium 内核，所有能力都在应用层实现；外壳、菜单、书签弹窗与全部内部页面均为 Vue 单文件组件，样式统一使用 scoped Sass，主题变量驱动外观。Tailwind CSS 仅用于早期原型，不参与当前构建。
+PidanUI 的浏览器：基于 **Electron 45.8.2 + Vite 8.4.1 + Vue 3.5.48 + TypeScript 7.0.2 + Sass** 的定制浏览器外壳。不改 Chromium 内核，所有能力都在应用层实现；外壳、菜单、书签弹窗与全部内部页面均为 Vue 单文件组件。交互控件渐进使用 **Reka UI**（Dialog、Popover、Select、Switch、Checkbox、Slider 等），通用线性图标使用 **Iconify + Lucide**，页面专属样式写在 scoped Sass，主题变量驱动外观。Tailwind CSS 仅用于早期原型，不参与当前构建。
 
 ## 功能
 
@@ -53,8 +53,9 @@ pnpm format:check # Prettier 检查
 
 ## 样式约定
 
-- 组件外观写在对应 Vue 文件的 `<style lang="scss" scoped>` 中，不再新增全局组件 CSS。
-- `styles/global.scss` 只保留主题变量、文档重置和挂载点；`styles/_page.scss` 用 mixin 分发内部页面的共享规则，避免重复维护。
+- 交互控件优先使用 Reka UI；共用封装在 `components/UiDialog.vue`、`UiSelect.vue`、`UiSwitch.vue`、`UiSlider.vue`、`UiCheckbox.vue`，颜色选择器基于 Reka Popover，不需要重复手写遮罩、定位和键盘逻辑。
+- 通用骨架类（`.btn`、`.field`、`.rk-*`）集中在 `styles/reka.scss`，因为 Reka 弹层会传送到 `body`；组件专属外观仍写在对应 Vue 文件的 `<style lang="scss" scoped>` 中。
+- `styles/global.scss` 只保留主题变量、文档重置、挂载点和 Reka 基础样式入口；`styles/_page.scss` 用 mixin 分发内部页面的共享规则，避免重复维护。
 - 主题变量统一使用 kebab-case，例如 `--primary-deep`、`--surface-alt`、`--text-dim`，与 `applyTheme` / `applyThemeVars` 的注入方式一致。
 - Tailwind CSS 仅作为原型工具，未安装依赖、未接入 Vite，也不要在正式组件里添加工具类。
 - 滚动条使用浏览器默认样式，并由主进程按主题色显式设置 `scrollbar-color`（滑块 `--primary-deep`、轨道 `--surface-alt`）。移除自定义图片样式是因为滚动条比较窄，而滚动条素材比较宽，拉伸后看起来会比较奇怪。
@@ -82,9 +83,10 @@ src/renderer/        Vue 3 渲染层
   panel/             自绘菜单面板
   bookmark/          收藏弹窗
   pages/             内部页面（每个 HTML 一个入口，共用 pages/main.ts 与 views/*.vue）
-  components/        MascotEgg、UiDialog、ColorPicker 等共用组件
+  components/        MascotEgg、UiDialog、UiSelect、UiSwitch、UiSlider、UiCheckbox、ColorPicker 等共用组件
   composables/       useApi、useDialog、format、useThemeVars
-  styles/            global.scss（主题变量与文档重置）、_page.scss（scoped 共享 mixin）
+  icons/             Iconify 注册入口与按需生成的 lucide.json 子集
+  styles/            global.scss（主题变量与重置）、reka.scss（Reka 基础外观）、_page.scss（scoped 共享 mixin）
 src/shared/types.ts  主进程与渲染层共用的数据类型
 theme/theme.json     默认主题：配色、圆角、动效、文案、布局、搜索引擎
 assets/              运行时素材（WebP）、图标与蛋仔
@@ -116,7 +118,7 @@ tools/               Electron 二进制安装、图标生成脚本
 
 运行时素材已统一转为 WebP（`assets/ui`、`assets/mascot`、`assets/logo`），体积由约 3.8 MB 降到约 0.9 MB（运行时图片约 0.6 MB）；只有打包链路需要的 `assets/brand/pidan.png`、`assets/brand/pidan.ico` 与 `build/icon.png` 保留 PNG / ICO。
 
-图标按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认；缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
+图标分两层：工具栏、设置项、菜单、状态提示等通用线性图标用 `@iconify/vue` 渲染 Lucide（`import { UiIcon } from '@/icons'`），图标数据由 `pnpm icons:lucide` 按 `tools/lucide-icons.json` 从 `@iconify-json/lucide` 抽成 `src/renderer/icons/lucide.json` 子集，运行时不请求 Iconify API；品牌素材、favicon、扩展图标与蛋仔装饰继续走 `/icon/<用途>`，按 `1-用途.webp`（彩色）/ `0-用途.webp`（无色）放进 `assets/ui/`，中英文用途名都认，缺图时使用内置矢量占位图标。`pnpm icons` 会把 `icons/` 里的大图缩成 96×96 WebP（依赖 `ffmpeg` 的 libwebp，缺失时退回 PNG）。完整清单见 `assets/ui/README.md`。
 
 ## 已知限制
 
