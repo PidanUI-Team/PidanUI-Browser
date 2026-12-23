@@ -354,13 +354,11 @@ onUnmounted(() => {
   background: #fff;
   color: var(--text);
   cursor: pointer;
-  transition:
-    transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    background 120ms ease;
+  transition: background 120ms ease;
 }
 
 .actions button:hover {
-  transform: translateY(-1px);
+  background: var(--surface-alt);
 }
 
 .actions button.primary {

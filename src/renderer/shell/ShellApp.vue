@@ -878,7 +878,6 @@ body.maximized .tabstrip {
   cursor: default;
   transition:
     background var(--fast) ease,
-    transform var(--fast) var(--spring),
     box-shadow var(--fast) ease;
   position: relative;
 }
@@ -1014,14 +1013,11 @@ body.maximized .tabstrip {
   place-items: center;
   cursor: pointer;
   -webkit-app-region: no-drag;
-  transition:
-    transform var(--fast) var(--spring),
-    background var(--fast) ease;
+  transition: background var(--fast) ease;
 }
 
 .tab-new:hover {
   background: var(--primary);
-  transform: scale(var(--hover)) rotate(90deg);
 }
 
 .tab-new img,
@@ -1055,7 +1051,6 @@ body.vertical .tab-new {
 
 body.vertical .tab-new:hover {
   background: #fff;
-  transform: scale(1.08) rotate(90deg);
 }
 
 .drag-fill {
@@ -1100,14 +1095,11 @@ body.incognito .frame {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition:
-    background 140ms ease,
-    transform 140ms var(--spring);
+  transition: background 140ms ease;
 }
 
 .ebtn:hover {
   background: rgba(74, 63, 53, 0.08);
-  transform: scale(1.08);
 }
 
 .ebtn img {
@@ -1178,18 +1170,11 @@ body.incognito .frame {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition:
-    background var(--fast) ease,
-    transform var(--fast) var(--spring);
+  transition: background var(--fast) ease;
 }
 
 .ibtn:hover {
   background: rgba(74, 63, 53, 0.07);
-  transform: scale(var(--hover));
-}
-
-.ibtn:active {
-  transform: scale(0.92);
 }
 
 .ibtn[disabled] {
@@ -1211,8 +1196,7 @@ body.incognito .frame {
 }
 
 .ibtn.chip:hover {
-  background: transparent;
-  transform: scale(1.1);
+  background: rgba(74, 63, 53, 0.06);
 }
 
 .ibtn.chip img {
@@ -1239,8 +1223,7 @@ body.incognito .frame {
 }
 
 .tab-new.chip.sm:hover {
-  background: transparent;
-  transform: scale(1.12);
+  background: rgba(74, 63, 53, 0.06);
 }
 
 /* 窗口控件：矢量线稿（图标包里的 0- 系是白玻璃底，奶油底上看不见，故这里统一画线） */
@@ -1252,18 +1235,12 @@ body.incognito .frame {
   color: #7a6d60;
   transition:
     background var(--fast) ease,
-    color var(--fast) ease,
-    transform var(--fast) var(--spring);
+    color var(--fast) ease;
 }
 
 .winctl button.wchip:hover {
   background: rgba(74, 63, 53, 0.07);
   color: var(--text);
-  transform: none;
-}
-
-.winctl button.wchip:active {
-  transform: scale(0.94);
 }
 
 .winctl button.wchip svg {
@@ -1274,11 +1251,6 @@ body.incognito .frame {
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform var(--fast) var(--spring);
-}
-
-.winctl button.wchip:active svg {
-  transform: scale(0.9);
 }
 
 .winctl button.wchip.wclose:hover {
@@ -1320,9 +1292,7 @@ body.incognito .frame {
   position: relative;
   transition:
     width 230ms cubic-bezier(0.22, 1.1, 0.36, 1),
-    box-shadow 160ms ease,
-    border-color 160ms ease,
-    transform 160ms var(--spring);
+    border-color 160ms ease;
 }
 
 .addr.wide {
@@ -1346,8 +1316,6 @@ body.incognito .frame {
 
 .addr:focus-within {
   border-color: var(--primary-deep);
-  box-shadow: 0 3px 12px rgba(245, 197, 24, 0.22);
-  transform: translateY(-1px);
 }
 
 .addr .sec {
@@ -1370,9 +1338,7 @@ body.incognito .frame {
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
-  transition:
-    background 140ms ease,
-    transform 140ms var(--spring);
+  transition: background 140ms ease;
 }
 
 .star-in img {
@@ -1384,7 +1350,6 @@ body.incognito .frame {
 
 .star-in:hover {
   background: rgba(245, 180, 24, 0.16);
-  transform: translateY(-1px);
 }
 
 .star-in:hover img,
@@ -1545,14 +1510,12 @@ body.incognito .frame {
   max-width: 180px;
   transition:
     background var(--fast) ease,
-    transform var(--fast) var(--spring),
     border-color var(--fast) ease;
 }
 
 .bm:hover {
   background: var(--surface);
   border-color: var(--primary);
-  transform: translateY(-1px);
 }
 
 .bm img {

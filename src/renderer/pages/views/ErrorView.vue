@@ -100,12 +100,8 @@ onMounted(async () => {
       box-shadow: 0 3px 10px rgba(196, 150, 0, 0.14);
 
       &:hover {
-        box-shadow: 0 7px 16px rgba(196, 150, 0, 0.22);
-        transform: translateY(-2px);
-      }
-
-      &:active {
-        transform: translateY(0) scale(0.98);
+        border-color: var(--primary-deep);
+        background: var(--surface-alt);
       }
 
       &.primary {

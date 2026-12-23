@@ -225,13 +225,13 @@ onUnmounted(() => {
   font-weight: 600;
   color: var(--text);
   transition:
-    transform 0.16s cubic-bezier(0.22, 1.1, 0.36, 1),
-    box-shadow 0.16s;
+    background 0.16s ease,
+    border-color 0.16s ease;
   user-select: none;
 }
 .store-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  border-color: var(--primary);
+  background: var(--surface-alt);
 }
 .store-btn .dot {
   width: 20px;

@@ -163,15 +163,10 @@ onMounted(async () => {
   border-radius: var(--pill);
   background: var(--surface);
   box-shadow: 0 6px 20px rgba(74, 63, 53, 0.07);
-  transition:
-    box-shadow 160ms ease,
-    border-color 160ms ease,
-    transform 160ms var(--spring);
+  transition: border-color 160ms ease;
 
   &:focus-within {
     border-color: var(--primary-deep);
-    box-shadow: 0 8px 26px rgba(245, 197, 24, 0.26);
-    transform: translateY(-1px);
   }
 
   img {
@@ -207,13 +202,10 @@ onMounted(async () => {
   padding: 12px 4px;
   border-radius: var(--r-card);
   cursor: pointer;
-  transition:
-    background 140ms ease,
-    transform 160ms var(--spring);
+  transition: background 140ms ease;
 
   &:hover {
     background: rgba(255, 255, 255, 0.75);
-    transform: translateY(-2px);
   }
 
   .ico {

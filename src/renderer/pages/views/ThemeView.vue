@@ -270,10 +270,10 @@ onMounted(async () => {
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(74, 63, 53, 0.16);
   cursor: pointer;
-  transition: transform 140ms var(--spring);
+  transition: border-color 140ms ease;
 
   &:hover {
-    transform: scale(1.1);
+    border-color: rgba(74, 63, 53, 0.45);
   }
   &.on {
     outline: 2px solid var(--text);
@@ -301,9 +301,8 @@ onMounted(async () => {
   box-shadow: 0 4px 12px rgba(74, 63, 53, 0.08);
   cursor: pointer;
   transition:
-    transform 180ms var(--spring),
     border-color 180ms ease,
-    box-shadow 180ms ease;
+    background 180ms ease;
 
   img {
     width: 100%;
@@ -312,13 +311,11 @@ onMounted(async () => {
   }
 
   &:hover {
-    transform: translateY(-3px);
+    border-color: var(--primary);
   }
   &.on {
     border-color: var(--primary);
     background: #fffdf6;
-    box-shadow: 0 8px 18px rgba(245, 197, 24, 0.28);
-    transform: translateY(-2px);
   }
 }
 .preview-card {
