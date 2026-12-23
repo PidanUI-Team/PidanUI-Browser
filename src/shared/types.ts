@@ -55,12 +55,21 @@ export interface ThemeCopy {
   [key: string]: string | string[];
 }
 
+export type AppearanceMode = 'system' | 'light' | 'dark';
+
+export interface ThemeAppearance {
+  mode: AppearanceMode;
+}
+
 export interface Theme {
   name: string;
   icon: { prefer: 'color' | 'mono' };
+  appearance: ThemeAppearance;
   window: { radius: number; inset: number; transparent: boolean };
   layout: ThemeLayout;
   color: ThemeColor;
+  // 深色模式下覆盖基础界面色，主色与辅助色继续沿用 color 里的值
+  dark: Partial<ThemeColor>;
   radius: ThemeRadius;
   motion: ThemeMotion;
   home: { mascot: string; list: string[] };
@@ -71,7 +80,16 @@ export interface Theme {
 export type ThemePatch = Partial<
   Omit<
     Theme,
-    'color' | 'radius' | 'motion' | 'layout' | 'window' | 'icon' | 'copy' | 'home' | 'search'
+    | 'color'
+    | 'radius'
+    | 'motion'
+    | 'layout'
+    | 'window'
+    | 'icon'
+    | 'copy'
+    | 'home'
+    | 'search'
+    | 'appearance'
   >
 > & {
   color?: Partial<ThemeColor>;
@@ -83,6 +101,7 @@ export type ThemePatch = Partial<
   copy?: Partial<ThemeCopy>;
   home?: Partial<Theme['home']>;
   search?: Partial<Theme['search']>;
+  appearance?: Partial<ThemeAppearance>;
 };
 
 export interface WindowState {

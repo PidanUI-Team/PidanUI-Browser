@@ -1,6 +1,7 @@
 // 给 DevTools 换一层皮，别让它跟蛋仔界面反差太大
 // 只改背景/高亮这类容器色，正文色不动，保证可读
-import { app, nativeTheme, webContents } from 'electron';
+// 深浅模式统一由 appearance.ts 驱动 nativeTheme.themeSource，这里不要再去改它
+import { app, webContents } from 'electron';
 
 const SKIN = `
 :root, body {
@@ -46,19 +47,9 @@ export function skinAll(): void {
   }
 }
 
-// 主题亮暗跟外壳同步，DevTools 至少不会一半亮一半暗
-export function syncThemeSource(): void {
-  try {
-    nativeTheme.themeSource = 'light';
-  } catch {
-    /* 个别平台不支持 */
-  }
-}
-
 export function register(): void {
   if (wired) return;
   wired = true;
-  syncThemeSource();
 
   app.on('web-contents-created', (_e, wc) => {
     try {

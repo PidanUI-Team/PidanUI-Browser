@@ -5,6 +5,7 @@ import { TabManager } from './tabs';
 import * as settings from './store/settings';
 import * as bookmarks from './store/bookmarks';
 import * as sessionMod from './session';
+import * as appearance from './appearance';
 import type { StateSnapshot, ToolbarExtension, WindowState } from '@shared/types';
 
 // 多窗口：普通窗口 + 无痕窗口各自一套标签，统一在 records 里管
@@ -93,8 +94,8 @@ export function scheduleState(rec?: WindowRecord | null): void {
     if (!r.win || r.win.isDestroyed()) return;
     if (r.win.webContents.isDestroyed()) return;
     const snap = snapshot(r);
-    // 原生外框底色跟着主题奶油色走，避免窗口边缘与页面底色不一致
-    const bg = snap.theme.color?.cream || '#FFFDF5';
+    // 原生外框底色跟着当前深浅模式的底色走，避免窗口边缘与页面底色不一致
+    const bg = appearance.background();
     if (r.win.getBackgroundColor() !== bg) r.win.setBackgroundColor(bg);
     // 窗口标题跟着当前标签页走（自绘标题栏看不到，但任务栏、Alt+Tab、任务管理器都用它）
     const active = r.tabs ? r.tabs.active : null;
@@ -105,6 +106,11 @@ export function scheduleState(rec?: WindowRecord | null): void {
       console.log('[state] send', r.id, 'tabs=' + snap.tabs.length, 'active=' + snap.activeId);
     r.win.webContents.send('ui:state', snap);
   }, 16);
+}
+
+// 主题变更或系统深浅色切换时，所有窗口都要重新推状态
+export function scheduleAll(): void {
+  for (const r of records.values()) scheduleState(r);
 }
 
 function saveBounds(rec?: WindowRecord | null): void {
@@ -160,7 +166,7 @@ export function createWindow(opts: { incognito?: boolean; startUrl?: string } = 
     frame: true,
     titleBarStyle: 'hidden',
     transparent: false,
-    backgroundColor: settings.getTheme().color?.cream || '#FFFDF5',
+    backgroundColor: appearance.background(),
     show: false,
     hasShadow: true,
     icon: path.join(app.getAppPath(), 'assets', 'brand', 'pidan.png'),

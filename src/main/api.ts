@@ -8,6 +8,7 @@ import * as privacy from './privacy';
 import * as vault from './vault';
 import * as sessionMod from './session';
 import * as scrollbars from './scrollbars';
+import * as appearance from './appearance';
 import * as windowMod from './window';
 import * as shortcuts from './shortcuts';
 import * as update from './update';
@@ -277,15 +278,17 @@ export const handle: ApiHandler = async (route, url, request) => {
 
     case 'theme/set': {
       const theme = settings.setUserTheme(body || {});
+      appearance.apply();
       scrollbars.refresh();
-      windowMod.scheduleState();
+      windowMod.scheduleAll();
       return json(theme);
     }
 
     case 'theme/reset': {
       const theme = settings.setUserTheme(null);
+      appearance.apply();
       scrollbars.refresh();
-      windowMod.scheduleState();
+      windowMod.scheduleAll();
       return json(theme);
     }
 

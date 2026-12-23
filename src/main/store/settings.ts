@@ -47,6 +47,15 @@ function loadTheme(): Theme {
   merged.window = Object.assign({}, base?.window, user?.window) as Theme['window'];
   merged.icon = Object.assign({}, base?.icon, user?.icon) as Theme['icon'];
   merged.home = Object.assign({}, base?.home, user?.home) as Theme['home'];
+  merged.dark = Object.assign({}, base?.dark, user?.dark);
+  merged.appearance = Object.assign(
+    { mode: 'system' },
+    base?.appearance,
+    user?.appearance,
+  ) as Theme['appearance'];
+  if (!['system', 'light', 'dark'].includes(merged.appearance.mode)) {
+    merged.appearance.mode = 'system';
+  }
   // 自定义搜索引擎（设置 → 搜索引擎）覆盖内置表
   if (data?.searchEngines && merged.search) {
     merged.search.engines = Object.assign({}, merged.search.engines, data.searchEngines);
@@ -81,6 +90,8 @@ export function setUserTheme(patch: ThemePatch | null): Theme {
     'icon',
     'copy',
     'home',
+    'appearance',
+    'dark',
   ] as const;
   for (const key of nestedKeys) {
     const patchValue = patch[key];

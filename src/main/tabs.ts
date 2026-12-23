@@ -6,6 +6,7 @@ import * as bookmarks from './store/bookmarks';
 import * as settings from './store/settings';
 import { buildPageContextMenu } from './menu';
 import * as debug from './debug';
+import * as appearance from './appearance';
 import type { TabInfo } from '@shared/types';
 
 let seq = 0;
@@ -204,7 +205,7 @@ export class TabManager {
       },
     });
     try {
-      view.setBackgroundColor('#FFFDF5');
+      view.setBackgroundColor(appearance.background());
     } catch {
       /* 某些平台不支持背景色 */
     }

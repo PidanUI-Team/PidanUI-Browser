@@ -3,6 +3,9 @@
   "icon": {
     "prefer": "color"
   },
+  "appearance": {
+    "mode": "system"
+  },
   "window": {
     "radius": 16,
     "inset": 8,
@@ -28,6 +31,15 @@
     "text": "#4A3F35",
     "textDim": "#9A8F86",
     "danger": "#FF7A7A"
+  },
+  "dark": {
+    "cream": "#1E1A16",
+    "surface": "#2A241F",
+    "surfaceAlt": "#352E27",
+    "line": "#463D34",
+    "text": "#F5EBDC",
+    "textDim": "#A79B8C",
+    "danger": "#FF8A8A"
   },
   "radius": {
     "window": 16,

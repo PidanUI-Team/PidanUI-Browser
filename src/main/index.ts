@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, nativeTheme } from 'electron';
 import { registerSchemes, registerProtocol } from './protocol';
 import * as settings from './store/settings';
 import * as history from './store/history';
@@ -13,6 +13,7 @@ import { attachShortcuts } from './shortcuts';
 import { loadExtensions } from './extensions';
 import * as panel from './panel';
 import * as scrollbars from './scrollbars';
+import * as appearance from './appearance';
 import * as devtools from './devtools';
 import { showAppMenu } from './menu';
 
@@ -62,6 +63,12 @@ async function boot(): Promise<void> {
   booted = true;
 
   settings.loadSettings();
+  // 先同步三态偏好再建窗口，首帧就按目标深浅色绘制
+  appearance.apply();
+  nativeTheme.on('updated', () => {
+    scrollbars.refresh();
+    win.scheduleAll();
+  });
   history.load();
   bookmarks.load();
   downloads.load();
