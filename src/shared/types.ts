@@ -226,6 +226,10 @@ export interface PanelPayload {
   items: MenuItem[];
   width: number;
   iconStyle?: 'color' | 'mono';
+  // 弹出时连主题一起下发，面板不用再异步取一遍，避免先按旧配色画一帧
+  theme?: Theme;
+  // 打开序号：面板渲染完成后原样带回，主进程据此等到尺寸稳定再显示
+  seq?: number;
 }
 
 export interface UiCommand {

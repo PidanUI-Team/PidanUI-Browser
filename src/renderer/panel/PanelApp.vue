@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { UiIcon } from '@/icons';
 import { setIconStyle } from '@/icons/plates';
-import { applyThemeVars } from '@/composables/useThemeVars';
+import { paintTheme } from '@/composables/useThemeVars';
 import type { MenuItem } from '@shared/types';
 
 // 主进程菜单项仍用 /icon/<用途> 传图标名，这里映射到 Lucide 线性图标。
@@ -26,6 +26,7 @@ const MENU_ICONS: Record<string, string> = {
   '/icon/settings': 'lucide:settings',
   '/icon/palette': 'lucide:palette',
   '/icon/keyboard': 'lucide:keyboard',
+  '/icon/code': 'lucide:file-code-2',
 };
 
 function menuIcon(src?: string | null): string | undefined {
@@ -97,14 +98,18 @@ onMounted(() => {
   window.addEventListener('blur', onBlur);
   window.pidanPanel?.onItems(async (payload) => {
     items.value = (payload && payload.items) || [];
-    setIconStyle(payload && payload.iconStyle);
-    // 面板窗口常驻，主题可能在两次打开之间改过，每次弹出时重新取一遍
-    void applyThemeVars();
+    // 主进程随菜单一起把主题带过来，同步画好，不用再异步请求一次（否则会先闪一帧旧配色）
+    if (payload && payload.theme) {
+      paintTheme(payload.theme);
+    } else {
+      setIconStyle(payload && payload.iconStyle);
+    }
     index.value = -1;
     await nextTick();
     highlightFirst();
-    const h = Math.ceil(boxRef.value?.scrollHeight || 0);
-    if (h > 0) window.pidanPanel?.resize(h);
+    // 量面板本体的高度（包含内边距与边框）；窗口隐藏时也能量到，主进程据此定尺寸
+    const h = Math.ceil(boxRef.value?.offsetHeight || 0);
+    window.pidanPanel?.rendered(h, payload && payload.seq);
   });
 });
 
@@ -162,7 +167,10 @@ onUnmounted(() => {
 
 .panel {
   position: absolute;
-  inset: 8px;
+  // 只固定上、左、右，高度随内容走，这样内容变多/变少时 offsetHeight 始终是真实卡片高度
+  top: 8px;
+  left: 8px;
+  right: 8px;
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--line);

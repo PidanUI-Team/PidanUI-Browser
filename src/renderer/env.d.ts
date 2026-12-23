@@ -21,7 +21,7 @@ declare global {
       onItems: (fn: (payload: PanelPayload) => void) => void;
       pick: (index: number) => void;
       close: () => void;
-      resize: (height: number) => void;
+      rendered: (height: number, seq?: number) => void;
     };
   }
 }

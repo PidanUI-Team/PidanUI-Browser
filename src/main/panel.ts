@@ -5,9 +5,12 @@ import { getTheme } from './store/settings';
 import type { MenuItem, PanelPayload } from '@shared/types';
 
 // 自绘菜单面板：不用系统原生菜单，全部走这个透明小窗
+// 尺寸常量与 PanelApp.vue 的 .panel / .mrow / .msep 保持一致：
+// 行高 30px，分隔线 1px + 上下各 5px 外边距 = 11px，面板上下 padding 6px、边框 1px
 const ROW_H = 30;
-const SEP_H = 9;
+const SEP_H = 11;
 const PAD_V = 12;
+const BORDER = 2;
 const PANEL_W = 236;
 // 卡片四周留出的透明边距：圆角在这里裁，边缘不会出现硬色差
 const PAD = 8;
@@ -28,8 +31,35 @@ let panelReady: Promise<BrowserWindow> | null = null;
 let handlers: MenuHandler[] | null = null;
 let items: MenuItem[] | null = null;
 
+// 打开菜单时先让隐藏的面板把新内容画完、量出真实高度，再一次性摆好位置并显示。
+// 之前先按估算高度 show 出来、渲染完再 resize，窗口会先空一帧再跳高度，看起来像闪了两下。
+let openSeq = 0;
+let pendingRender: {
+  seq: number;
+  timer: ReturnType<typeof setTimeout>;
+  resolve: (height: number | null) => void;
+} | null = null;
+
+function settlePending(height: number | null): void {
+  const p = pendingRender;
+  if (!p) return;
+  pendingRender = null;
+  clearTimeout(p.timer);
+  p.resolve(height);
+}
+
+function waitRendered(seq: number): Promise<number | null> {
+  return new Promise((resolve) => {
+    settlePending(null);
+    const timer = setTimeout(() => {
+      if (pendingRender && pendingRender.seq === seq) settlePending(null);
+    }, 240);
+    pendingRender = { seq, timer, resolve };
+  });
+}
+
 function estimateHeight(list: MenuItem[]): number {
-  let h = PAD_V;
+  let h = PAD_V + BORDER;
   for (const it of list) h += it.type === 'separator' ? SEP_H : ROW_H;
   return Math.max(56, Math.round(h));
 }
@@ -128,14 +158,19 @@ export function openMenu(opts: OpenMenuOptions): Promise<BrowserWindow | null> |
   const height = estimateHeight(list);
   // 窗口是「卡片 + 一圈透明边」，所以整体尺寸和位置都要往外撑 PAD
   const winW = width + PAD * 2;
-  const winH = height + PAD * 2;
-  const at = clampToWorkArea((opts.x || 0) - PAD, (opts.y || 0) - PAD, winW, winH, win);
+  const originX = (opts.x || 0) - PAD;
+  const originY = (opts.y || 0) - PAD;
+  // 估算高度只用于先摆个大概位置，真正显示前会按实测高度重新夹一次
+  const at = clampToWorkArea(originX, originY, winW, height + PAD * 2, win);
 
   items = list;
   handlers = opts.handlers || [];
+  const mySeq = ++openSeq;
 
-  return ensurePanel(win).then((p) => {
+  return ensurePanel(win).then(async (p) => {
     if (!p || p.isDestroyed()) return null;
+    // 连续打开两次时只让最新的一次继续，旧回调退出，免得旧菜单盖回去
+    if (mySeq !== openSeq) return null;
     if (win && p.getParentWindow() !== win) {
       try {
         p.setParentWindow(win);
@@ -143,15 +178,32 @@ export function openMenu(opts: OpenMenuOptions): Promise<BrowserWindow | null> |
         /* 忽略 */
       }
     }
-    p.setBounds({ x: at.x, y: at.y, width: winW, height: winH });
-    const iconStyle = getTheme().icon?.prefer === 'mono' ? 'mono' : 'color';
-    const payload: PanelPayload = { items: list, width, iconStyle };
+    p.setBounds({ x: at.x, y: at.y, width: winW, height: height + PAD * 2 });
+    const theme = getTheme();
+    const iconStyle = theme.icon?.prefer === 'mono' ? 'mono' : 'color';
+    const payload: PanelPayload = { items: list, width, iconStyle, theme, seq: mySeq };
+    const wasVisible = p.isVisible();
     p.webContents.send('panel:items', payload);
-    p.show();
+    const measured = await waitRendered(mySeq);
+    if (mySeq !== openSeq || p.isDestroyed()) return null;
+    const cardH = measured && measured > 0 ? measured : height;
+    const winH = cardH + PAD * 2;
+    const pos = clampToWorkArea(originX, originY, winW, winH, win);
+    p.setBounds({ x: pos.x, y: pos.y, width: winW, height: winH });
+    // 隐藏状态下内容、主题和尺寸都已经就位，show 出来就是最终样子，不会再跳
+    if (!wasVisible && !p.isVisible()) p.show();
     p.focus();
     p.webContents.focus();
     if (debug.enabled)
-      console.log('[panel] open', list.length, 'items at', at.x, at.y, width + 'x' + height);
+      console.log(
+        '[panel] open',
+        list.length,
+        'items at',
+        pos.x,
+        pos.y,
+        width + 'x' + cardH,
+        'measured=' + measured,
+      );
     if (debug.enabled) console.log('[panel] shown, visible=' + p.isVisible());
     return p;
   });
@@ -182,10 +234,10 @@ export function register(): void {
     if (panel && !panel.isDestroyed() && event.sender === panel.webContents) closePanel();
   });
 
-  ipcMain.on('panel:resize', (event, payload: { height?: number }) => {
+  ipcMain.on('panel:rendered', (event, payload: { height?: number; seq?: number }) => {
     if (!panel || panel.isDestroyed() || event.sender !== panel.webContents) return;
-    const h = Math.max(40, Math.round((payload && payload.height) || 0) + PAD_V) + PAD * 2;
-    const b = panel.getBounds();
-    if (Math.abs(b.height - h) > 2) panel.setBounds({ x: b.x, y: b.y, width: b.width, height: h });
+    if (!pendingRender || !payload || payload.seq !== pendingRender.seq) return;
+    const h = Math.round(Number(payload.height) || 0);
+    settlePending(h > 0 ? h : null);
   });
 }
