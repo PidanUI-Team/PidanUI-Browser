@@ -30,7 +30,7 @@ export function extRoot(): string {
 function allExtensions(ses: Session | null | undefined): ExtensionLike[] {
   if (!ses) return [];
   try {
-    return (ses.getAllExtensions() || []) as unknown as ExtensionLike[];
+    return (ses.extensions.getAllExtensions() || []) as unknown as ExtensionLike[];
   } catch {
     return [];
   }
@@ -51,7 +51,7 @@ export async function loadExtensions(ses: Session | null | undefined): Promise<E
     const dir = path.join(root, entry.name);
     if (!fs.existsSync(path.join(dir, 'manifest.json'))) continue;
     try {
-      const ext = (await ses.loadExtension(dir, {
+      const ext = (await ses.extensions.loadExtension(dir, {
         allowFileAccess: true,
       })) as unknown as ExtensionLike;
       loaded.push(ext);
@@ -94,7 +94,7 @@ export async function installFromFolder(ses: Session): Promise<Record<string, un
       fs.rmSync(path.resolve(dest), { recursive: true, force: true });
     }
     fs.cpSync(src, dest, { recursive: true });
-    const ext = (await ses.loadExtension(dest, {
+    const ext = (await ses.extensions.loadExtension(dest, {
       allowFileAccess: true,
     })) as unknown as ExtensionLike;
     return { ok: true, name: ext.name, version: ext.version, id: ext.id };
@@ -106,7 +106,7 @@ export async function installFromFolder(ses: Session): Promise<Record<string, un
 export function remove(ses: Session, id: string): boolean {
   try {
     const before = allExtensions(ses).find((e) => e.id === id);
-    ses.removeExtension(id);
+    ses.extensions.removeExtension(id);
     if (before && before.path) {
       try {
         fs.rmSync(before.path, { recursive: true, force: true });
@@ -320,7 +320,7 @@ export async function installBuffer(
     );
     if (old) {
       try {
-        ses.removeExtension(old.id);
+        ses.extensions.removeExtension(old.id);
       } catch {
         /* 忽略 */
       }
@@ -328,7 +328,7 @@ export async function installBuffer(
     fs.rmSync(dest, { recursive: true, force: true });
     fs.renameSync(dir, dest);
     fs.rmSync(tmp, { recursive: true, force: true });
-    const ext = (await ses.loadExtension(dest, {
+    const ext = (await ses.extensions.loadExtension(dest, {
       allowFileAccess: true,
     })) as unknown as ExtensionLike;
     console.log('[ext] installed', ext.name, ext.version);
