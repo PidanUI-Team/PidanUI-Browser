@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import MascotEgg from '@/components/MascotEgg.vue';
 import { apiGet } from '@/composables/useApi';
+import { onThemeChange } from '@/composables/useThemeVars';
 import type { Theme } from '@shared/types';
 
 const params = new URLSearchParams(location.search);
@@ -22,17 +23,23 @@ function retry(): void {
   else location.reload();
 }
 
+function applyTheme(theme: Theme): void {
+  if (theme.copy) {
+    if (theme.copy.errorTitle) title.value = theme.copy.errorTitle;
+    if (theme.copy.errorDesc) descText.value = theme.copy.errorDesc;
+    if (theme.copy.errorRetry) retryText.value = theme.copy.errorRetry;
+    if (theme.copy.errorHome) homeText.value = theme.copy.errorHome;
+  }
+  // 和主页用同一只蛋仔（设置 → 主题与外观 → 主页蛋仔）
+  mascotId.value = (theme.home && theme.home.mascot) || 'egg-d';
+}
+
+const stopTheme = onThemeChange((theme) => applyTheme(theme));
+onUnmounted(stopTheme);
+
 onMounted(async () => {
   try {
-    const theme = await apiGet<Theme>('theme');
-    if (theme.copy) {
-      if (theme.copy.errorTitle) title.value = theme.copy.errorTitle;
-      if (theme.copy.errorDesc) descText.value = theme.copy.errorDesc;
-      if (theme.copy.errorRetry) retryText.value = theme.copy.errorRetry;
-      if (theme.copy.errorHome) homeText.value = theme.copy.errorHome;
-    }
-    // 和主页用同一只蛋仔（设置 → 主题与外观 → 主页蛋仔）
-    mascotId.value = (theme.home && theme.home.mascot) || 'egg-d';
+    applyTheme(await apiGet<Theme>('theme'));
   } catch {
     /* 用默认文案 */
   }

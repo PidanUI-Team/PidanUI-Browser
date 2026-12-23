@@ -127,7 +127,6 @@ function applyTheme(theme: Theme | null | undefined): void {
   paintTheme(theme, resolveScheme(theme, systemPrefersDark()));
   const r = document.documentElement.style;
   const rad = theme.radius || {};
-  r.setProperty('--r-window', (rad.window || 16) + 'px');
   r.setProperty('--r-tab', (rad.tab || 12) + 'px');
   r.setProperty('--r-control', (rad.control || 14) + 'px');
   r.setProperty('--r-card', (rad.card || 18) + 'px');

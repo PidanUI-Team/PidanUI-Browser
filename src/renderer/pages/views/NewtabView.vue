@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue';
+import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 import MascotEgg from '@/components/MascotEgg.vue';
 import { UiIcon } from '@/icons';
 import { apiGet } from '@/composables/useApi';
+import { onThemeChange } from '@/composables/useThemeVars';
 import { letterOf, palette } from '@/composables/format';
 import type { Settings, Theme } from '@shared/types';
 
@@ -67,19 +68,27 @@ function go(): void {
   if (url) leave(url);
 }
 
+function applyTheme(theme: Theme): void {
+  engines = (theme.search && theme.search.engines) || engines;
+  if (theme.copy) {
+    if (theme.copy.newtabTitle) title.value = theme.copy.newtabTitle;
+    if (theme.copy.searchPlaceholder) placeholder.value = theme.copy.searchPlaceholder;
+  }
+  mascotId.value = (theme.home && theme.home.mascot) || 'egg-d';
+}
+
+// 主题页改了蛋仔 / 文案 / 配色，已经开着的新标签页也要跟着换
+const stopTheme = onThemeChange((theme) => applyTheme(theme));
+onUnmounted(stopTheme);
+
 onMounted(async () => {
   try {
     const [theme, settings] = await Promise.all([
       apiGet<Theme>('theme'),
       apiGet<Settings>('settings'),
     ]);
-    engines = (theme.search && theme.search.engines) || engines;
+    applyTheme(theme);
     engine = settings.searchEngine || (theme.search && theme.search.engine) || 'baidu';
-    if (theme.copy) {
-      if (theme.copy.newtabTitle) title.value = theme.copy.newtabTitle;
-      if (theme.copy.searchPlaceholder) placeholder.value = theme.copy.searchPlaceholder;
-    }
-    mascotId.value = (theme.home && theme.home.mascot) || 'egg-d';
   } catch {
     /* 主题拿不到就用默认值 */
   }

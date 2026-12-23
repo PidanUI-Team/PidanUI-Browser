@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watchEffect } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue';
 import ColorPicker from '@/components/ColorPicker.vue';
 import UiSelect from '@/components/UiSelect.vue';
 import UiSlider from '@/components/UiSlider.vue';
@@ -8,7 +8,7 @@ import { apiGet, apiPost } from '@/composables/useApi';
 import { shade } from '@/composables/format';
 import { paintTheme, syncThemeCache, systemPrefersDark } from '@/composables/useThemeVars';
 import { normalizeAppearanceMode } from '@shared/appearance';
-import type { Theme } from '@shared/types';
+import type { Theme, ThemePatch } from '@shared/types';
 
 const TAB_OPTIONS = [
   { label: '纵向（侧栏）', value: 'vertical' },
@@ -35,8 +35,6 @@ const PRESETS = [
   '#B5EAD7',
 ];
 const draft = ref<Theme | null>(null);
-const motionOn = ref(true);
-const saved = ref(false);
 // 跟随系统时，系统深浅色变化要实时反映到预览里
 const systemDark = ref(systemPrefersDark());
 const darkQuery =
@@ -73,10 +71,31 @@ function setColor(key: 'pink' | 'blue', c: string): void {
   draft.value.color[key] = c;
 }
 
-function setWinRadius(v: number): void {
-  if (!draft.value) return;
-  draft.value.radius.window = v;
-  draft.value.radius.card = Math.max(10, v + 2);
+const motionOn = computed({
+  get: () => !(draft.value && draft.value.motion && draft.value.motion.enabled === false),
+  set: (v: boolean) => {
+    if (draft.value) draft.value.motion.enabled = v;
+  },
+});
+
+function buildPatch(d: Theme): ThemePatch {
+  return {
+    appearance: { mode: normalizeAppearanceMode(d.appearance && d.appearance.mode) },
+    color: {
+      primary: d.color.primary,
+      primaryDeep: d.color.primaryDeep,
+      pink: d.color.pink,
+      blue: d.color.blue,
+    },
+    window: { inset: d.window.inset },
+    icon: { prefer: d.icon.prefer === 'color' ? 'color' : 'mono' },
+    layout: {
+      tabs: d.layout.tabs === 'vertical' ? 'vertical' : 'horizontal',
+      sidebarWidth: d.layout.sidebarWidth || 216,
+    },
+    home: { mascot: d.home.mascot || 'egg-a' },
+    motion: { enabled: d.motion.enabled !== false },
+  };
 }
 
 // 预览直接复用正式绘制逻辑，切外观下拉时整页跟着变色
@@ -89,47 +108,85 @@ watchEffect(() => {
   paintTheme(d, scheme);
 });
 
-async function save(): Promise<void> {
+let ready = false;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+const SAVE_DELAY = 120;
+
+async function persist(): Promise<void> {
   const d = draft.value;
   if (!d) return;
-  const appearance = { mode: normalizeAppearanceMode(d.appearance && d.appearance.mode) };
-  const theme = await apiPost<Theme>('theme/set', {
-    appearance,
-    color: {
-      primary: d.color.primary,
-      primaryDeep: d.color.primaryDeep,
-      pink: d.color.pink,
-      blue: d.color.blue,
-    },
-    radius: { window: d.radius.window, card: d.radius.card },
-    window: { inset: d.window.inset },
-    icon: { prefer: d.icon.prefer === 'color' ? 'color' : 'mono' },
-    layout: {
-      tabs: d.layout.tabs === 'vertical' ? 'vertical' : 'horizontal',
-      sidebarWidth: d.layout.sidebarWidth || 216,
-    },
-    home: { mascot: d.home.mascot || 'egg-a' },
-    motion: { enabled: motionOn.value },
-  });
-  syncThemeCache(theme);
-  saved.value = true;
-  setTimeout(() => (saved.value = false), 1200);
+  try {
+    await apiPost<Theme>('theme/set', buildPatch(d));
+  } catch {
+    /* 下一轮改动再写 */
+  }
 }
 
+// 收起时如果还有一次防抖没落盘，马上补写，别把最后一下改动丢了
+function flushSave(): void {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  void persist();
+}
+
+function onPageHide(): void {
+  if (!saveTimer || !draft.value) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try {
+    fetch('/api/theme/set', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(buildPatch(draft.value)),
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    /* 页面马上要走，尽力而为 */
+  }
+}
+
+// 所有控件直接改本地草稿：预览由 watchEffect 即时重画，落盘只做很短的防抖，
+// 这样拖动滑块 / 取色时不会每个像素都写一次文件，松手后立刻生效到外壳与其他页面
+watch(
+  draft,
+  (d) => {
+    if (!ready || !d) return;
+    syncThemeCache(d);
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      void persist();
+    }, SAVE_DELAY);
+  },
+  { deep: true },
+);
+
 async function reset(): Promise<void> {
+  // 先撤掉待写的防抖，否则重置后旧草稿可能又写回去
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
   await apiPost('theme/reset', {});
   location.reload();
 }
 
 onMounted(async () => {
   darkQuery?.addEventListener('change', onSystemScheme);
+  window.addEventListener('pagehide', onPageHide);
   const theme = await apiGet<Theme>('theme');
   draft.value = cloneTheme(theme);
-  motionOn.value = !(theme.motion && theme.motion.enabled === false);
+  syncThemeCache(draft.value);
+  // 首次把草稿塞进去也会触发深度监听；等这一拍过去再开启自动保存，免得把默认值当改动写盘
+  await nextTick();
+  ready = true;
 });
 
 onUnmounted(() => {
   darkQuery?.removeEventListener('change', onSystemScheme);
+  window.removeEventListener('pagehide', onPageHide);
+  flushSave();
 });
 </script>
 
@@ -140,11 +197,10 @@ onUnmounted(() => {
     <div class="head">
       <div>
         <h1>主题与外观</h1>
-        <p class="hint">改完立刻生效，外壳和内部页面一起变</p>
+        <p class="hint">改动会立即生效并自动保存，外壳和内部页面一起变</p>
       </div>
       <div class="head-actions">
         <button class="btn" @click="reset">恢复默认</button>
-        <button class="btn primary" @click="save">{{ saved ? '已保存' : '保存' }}</button>
       </div>
     </div>
 
@@ -221,19 +277,6 @@ onUnmounted(() => {
             :max="320"
             :step="2"
             @update:model-value="(v) => (draft.layout.sidebarWidth = v)"
-          />
-        </div>
-        <div class="row">
-          <div class="grow">
-            <div class="name">窗口圆角</div>
-            <div class="meta">{{ draft.radius.window }}px</div>
-          </div>
-          <UiSlider
-            :model-value="draft.radius.window"
-            :min="0"
-            :max="28"
-            :step="1"
-            @update:model-value="setWinRadius"
           />
         </div>
         <div class="row">
