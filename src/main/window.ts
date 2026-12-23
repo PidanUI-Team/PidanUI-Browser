@@ -308,28 +308,6 @@ export function openInternal(name: string, rec?: WindowRecord | null): void {
   r.tabs.create({ url, activate: true });
 }
 
-// 图标换了之后让外壳和内部页重新加载一遍（相当于热刷新）
-export function reloadAllUi(): void {
-  for (const rec of records.values()) {
-    if (!rec || !rec.win || rec.win.isDestroyed()) continue;
-    try {
-      rec.win.webContents.reload();
-    } catch {
-      /* 忽略 */
-    }
-    if (!rec.tabs) continue;
-    for (const t of rec.tabs.tabs) {
-      if (t && t.view && t.url && t.url.startsWith('pidan://')) {
-        try {
-          t.view.webContents.reload();
-        } catch {
-          /* 忽略 */
-        }
-      }
-    }
-  }
-}
-
 export function focusMain(argv: string[]): void {
   const r = current();
   if (!r || r.win.isDestroyed()) {

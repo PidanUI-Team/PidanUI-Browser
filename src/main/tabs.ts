@@ -36,6 +36,14 @@ export interface TabManagerOptions {
   recordHistory?: boolean;
 }
 
+// 只有真实网页（http/https/file）才生成源码页地址；内部页与已经是源码页的地址不重复套壳
+export function viewSourceUrl(url: string): string | null {
+  const s = (url || '').trim();
+  if (!s || /^view-source:/i.test(s)) return null;
+  if (!/^(https?:|file:)/i.test(s)) return null;
+  return 'view-source:' + s;
+}
+
 export function displayUrl(url: string): string {
   if (!url) return '';
   if (url === 'pidan://newtab' || url === 'pidan://app/pages/newtab.html') return 'pidan://newtab';
@@ -144,7 +152,7 @@ function isRootFaviconGuess(icon: string, pageUrl: string): boolean {
 export function looksLikeUrl(input: string): boolean {
   const s = input.trim();
   if (!s) return false;
-  if (/^(pidan|https?|file|ftp|about|chrome|devtools):/i.test(s)) return true;
+  if (/^(pidan|https?|file|ftp|about|chrome|devtools|view-source):/i.test(s)) return true;
   if (/\s/.test(s)) return false;
   if (/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(s)) return true;
   if (/^[\w-]+(\.[\w-]+)+(:\d+)?([/?#].*)?$/.test(s)) return true;
@@ -155,7 +163,7 @@ export function toUrl(input: string): string | null {
   const s = input.trim();
   if (!s) return null;
   if (looksLikeUrl(s)) {
-    if (/^(pidan|https?|file|ftp|about|chrome|devtools):/i.test(s)) return s;
+    if (/^(pidan|https?|file|ftp|about|chrome|devtools|view-source):/i.test(s)) return s;
     return 'http://' + s;
   }
   const theme = settings.getTheme();

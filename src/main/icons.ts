@@ -95,10 +95,6 @@ function ensure(): Map<string, string> {
   return map as Map<string, string>;
 }
 
-export function refresh(): void {
-  scan();
-}
-
 function candidates(name: string): string[] {
   const list = [name];
   const alias = ALIASES[name];
@@ -124,7 +120,7 @@ export function getIconPath(name: string): string | null {
   const hit = lookup(name);
   if (hit) return hit;
   // 没命中就重扫一次，方便往目录里热塞图标
-  refresh();
+  scan();
   return lookup(name);
 }
 

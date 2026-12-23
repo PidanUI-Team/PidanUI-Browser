@@ -2,8 +2,7 @@ import { app, clipboard } from 'electron';
 import type { BrowserWindow, ContextMenuParams, WebContents } from 'electron';
 import * as panel from './panel';
 import * as windowMod from './window';
-import { toUrl, type TabRecord } from './tabs';
-import * as icons from './icons';
+import { toUrl, viewSourceUrl, type TabRecord } from './tabs';
 import type { MenuItem } from '@shared/types';
 
 type MenuHandler = ((item: MenuItem | null | undefined) => void) | null;
@@ -85,6 +84,10 @@ export function buildPageContextMenu(tab: TabRecord, params: ContextMenuParams):
   sep();
   add({ label: '页面另存为…', icon: '/icon/download' }, () => wc.downloadURL(tab.url));
   add({ label: '打印…', accel: 'Ctrl+P', icon: '/icon/print' }, () => wc.print({}));
+  const source = viewSourceUrl(tab.url);
+  add({ label: '查看网页源代码', accel: 'Ctrl+U', icon: '/icon/code', enabled: !!source }, () => {
+    if (tabs && source) tabs.create({ url: source, activate: true });
+  });
   sep();
   add({ label: '检查元素', icon: '/icon/terminal' }, () => wc.inspectElement(params.x, params.y));
 
@@ -147,9 +150,10 @@ export function appMenuSpec(): { items: MenuItem[]; handlers: MenuHandler[] } {
     const tab = tabs && tabs.active;
     if (tab && tab.view) tab.view.webContents.toggleDevTools();
   });
-  add({ label: '刷新图标资源', icon: '/icon/reload' }, () => {
-    icons.refresh();
-    windowMod.reloadAllUi();
+  const activeTab = tabs && tabs.active;
+  const source = activeTab ? viewSourceUrl(activeTab.url) : null;
+  add({ label: '查看网页源代码', accel: 'Ctrl+U', icon: '/icon/code', enabled: !!source }, () => {
+    if (tabs && source) tabs.create({ url: source, activate: true });
   });
   sep();
   add({ label: '关于 PidanUI Browser', icon: '/icon/egg' }, () => windowMod.openInternal('about'));

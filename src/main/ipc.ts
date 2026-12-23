@@ -4,7 +4,7 @@ import * as windowMod from './window';
 import * as settings from './store/settings';
 import * as bookmarks from './store/bookmarks';
 import * as history from './store/history';
-import { toUrl } from './tabs';
+import { toUrl, viewSourceUrl } from './tabs';
 import { showAppMenu, panel as menuPanel } from './menu';
 import * as dialog from './dialog';
 import * as extensions from './extensions';
@@ -151,6 +151,13 @@ export const ACTIONS: Record<string, ActionFn> = {
   'page.print': () => {
     const tab = activeTab();
     if (tab && tab.view) tab.view.webContents.print({});
+  },
+  'page.viewSource': () => {
+    const tab = activeTab();
+    const tabs = windowMod.getTabs();
+    if (!tab || !tabs) return;
+    const target = viewSourceUrl(tab.url);
+    if (target) tabs.create({ url: target, activate: true });
   },
   'page.copy': (p) => {
     if (p && p.text) clipboard.writeText(p.text);

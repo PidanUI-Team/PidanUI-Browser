@@ -121,6 +121,9 @@ function handle(input: Input): boolean {
     case 'p':
       ACTIONS['page.print']();
       return true;
+    case 'u':
+      ACTIONS['page.viewSource']();
+      return true;
     case 'i':
       if (shift) {
         ACTIONS['page.devtools']();
@@ -215,6 +218,7 @@ const TABLE: ShortcutGroup[] = [
       ['Ctrl + + / Ctrl + -', '放大 / 缩小'],
       ['Ctrl + 0', '还原缩放'],
       ['Ctrl + P', '打印'],
+      ['Ctrl + U', '查看网页源代码'],
       ['F12 / Ctrl + Shift + I', '开发者工具'],
       ['F11', '全屏'],
     ],

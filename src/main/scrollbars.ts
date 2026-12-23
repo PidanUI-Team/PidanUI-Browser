@@ -41,11 +41,6 @@ export function refresh(): void {
   for (const wc of webContents.getAllWebContents()) apply(wc);
 }
 
-// 兼容旧调用点（菜单刷新图标资源等）
-export function reloadAsset(): void {
-  refresh();
-}
-
 export function register(): void {
   app.on('web-contents-created', (_e, wc) => {
     wc.on('did-finish-load', () => apply(wc));
