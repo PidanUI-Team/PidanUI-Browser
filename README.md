@@ -57,6 +57,7 @@ pnpm format:check # Prettier 检查
 - `styles/global.scss` 只保留主题变量、文档重置和挂载点；`styles/_page.scss` 用 mixin 分发内部页面的共享规则，避免重复维护。
 - 主题变量统一使用 kebab-case，例如 `--primary-deep`、`--surface-alt`、`--text-dim`，与 `applyTheme` / `applyThemeVars` 的注入方式一致。
 - Tailwind CSS 仅作为原型工具，未安装依赖、未接入 Vite，也不要在正式组件里添加工具类。
+- 滚动条使用浏览器默认样式，并由主进程按主题色显式设置 `scrollbar-color`（滑块 `--primary-deep`、轨道 `--surface-alt`）。移除自定义图片样式是因为滚动条比较窄，而滚动条素材比较宽，拉伸后看起来会比较奇怪。
 
 ## 构建与打包
 
