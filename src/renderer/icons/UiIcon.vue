@@ -26,6 +26,9 @@ const plateStyle = computed<Record<string, string> | undefined>(() => {
     padding: pad + 'px',
     boxSizing: 'border-box',
     borderRadius: '50%',
+    // border-radius 仍会把背景裁成圆形，但 svg 默认 overflow: hidden 会把描线一起按圆形裁掉；
+    // 放开 overflow 让图标完整显示，背景的圆形裁剪交由 border-radius 自己处理
+    overflow: 'visible',
     color: '#fff',
     background: `radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 44%), linear-gradient(155deg, ${shade(base, 0.2)} 0%, ${base} 58%, ${shade(base, -0.18)} 100%)`,
     boxShadow:
