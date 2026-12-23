@@ -81,7 +81,9 @@ onMounted(load);
       <div class="day">{{ g.day }}</div>
       <div class="card">
         <div v-for="it in g.items" :key="it.id" class="item" @click="location.href = it.url">
-          <div class="ico"><UiIcon icon="lucide:history" :width="14" :height="14" /></div>
+          <div class="ico">
+            <UiIcon plate icon="lucide:history" :width="14" :height="14" />
+          </div>
           <div class="grow">
             <div class="name">{{ it.title || it.url }}</div>
             <div class="meta">{{ it.url }}</div>

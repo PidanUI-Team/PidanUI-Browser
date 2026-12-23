@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { UiIcon } from '@/icons';
+import { setIconStyle } from '@/icons/plates';
 import { kebab } from '@/composables/format';
 import type {
   StateSnapshot,
@@ -121,6 +122,7 @@ function onFaviconError(url: string | null): void {
 
 function applyTheme(theme: Theme | null | undefined): void {
   if (!theme) return;
+  setIconStyle(theme.icon && theme.icon.prefer);
   const r = document.documentElement.style;
   const c = theme.color || {};
   for (const k in c) r.setProperty('--' + kebab(k), c[k]);
@@ -638,10 +640,10 @@ onMounted(() => {
                 alt=""
                 @error="onFaviconError(t.favicon)"
               />
-              <UiIcon v-else class="tab-fav" :icon="tabIcon(t)" :width="15" :height="15" />
+              <UiIcon v-else plate class="tab-fav" :icon="tabIcon(t)" :width="15" :height="15" />
               <span class="tab-title">{{ t.title || '新标签页' }}</span>
               <button class="tab-close" title="关闭">
-                <UiIcon icon="lucide:x" :width="11" :height="11" />
+                <UiIcon plate icon="lucide:x" :width="11" :height="11" :plate-size="12" />
               </button>
             </div>
           </div>
@@ -676,7 +678,7 @@ onMounted(() => {
       <div class="toolbar">
         <div class="navbtns">
           <button class="ibtn chip" data-nav="back" title="后退 Alt+←" @click="navClick('back')">
-            <UiIcon icon="lucide:arrow-left" :width="19" :height="19" />
+            <UiIcon plate icon="lucide:arrow-left" :width="19" :height="19" :plate-size="26" />
           </button>
           <button
             class="ibtn chip"
@@ -685,7 +687,7 @@ onMounted(() => {
             :disabled="!activeTab?.canGoForward"
             @click="navClick('forward')"
           >
-            <UiIcon icon="lucide:arrow-right" :width="19" :height="19" />
+            <UiIcon plate icon="lucide:arrow-right" :width="19" :height="19" :plate-size="26" />
           </button>
           <button
             class="ibtn chip"
@@ -693,10 +695,10 @@ onMounted(() => {
             title="刷新 Ctrl+R"
             @click="navClick('reload')"
           >
-            <UiIcon :icon="reloadIcon" :width="19" :height="19" />
+            <UiIcon plate :icon="reloadIcon" :width="19" :height="19" :plate-size="26" />
           </button>
           <button class="ibtn chip" data-nav="home" title="主页 Alt+Home" @click="navClick('home')">
-            <UiIcon icon="lucide:house" :width="19" :height="19" />
+            <UiIcon plate icon="lucide:house" :width="19" :height="19" :plate-size="26" />
           </button>
         </div>
 
@@ -730,7 +732,7 @@ onMounted(() => {
             title="收藏 Ctrl+D"
             @click.stop="openBookmarkDialog"
           >
-            <UiIcon icon="lucide:star" :width="15" :height="15" />
+            <UiIcon plate icon="lucide:star" :width="15" :height="15" :plate-size="16" />
           </button>
         </div>
 
@@ -747,7 +749,7 @@ onMounted(() => {
           </button>
         </div>
         <button ref="menuBtnRef" class="ibtn chip" id="menuBtn" title="菜单" @click="openAppMenu">
-          <UiIcon icon="lucide:menu" :width="19" :height="19" />
+          <UiIcon plate icon="lucide:menu" :width="19" :height="19" :plate-size="26" />
         </button>
         <div class="progress" :class="{ on: loading }" id="progress"></div>
       </div>
@@ -1396,6 +1398,11 @@ body.incognito .frame {
 
 .star-in.on svg {
   fill: var(--primary-deep);
+}
+
+/* 彩色模式下是金色圆底，收藏态用白色实心星标才看得清 */
+:global(html[data-icon-style='color']) .star-in.on .icon-plate {
+  fill: #fff;
 }
 
 #addr {

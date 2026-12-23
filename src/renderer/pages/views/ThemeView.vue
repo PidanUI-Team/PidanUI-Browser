@@ -6,6 +6,7 @@ import UiSlider from '@/components/UiSlider.vue';
 import UiSwitch from '@/components/UiSwitch.vue';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { shade } from '@/composables/format';
+import { setIconStyle } from '@/icons/plates';
 import type { Theme } from '@shared/types';
 
 const TAB_OPTIONS = [
@@ -68,6 +69,7 @@ watchEffect(() => {
   r.setProperty('--pink', d.color.pink);
   r.setProperty('--blue', d.color.blue);
   r.setProperty('--r-card', d.radius.card + 'px');
+  setIconStyle(d.icon.prefer);
 });
 
 async function save(): Promise<void> {
@@ -218,7 +220,7 @@ onMounted(async () => {
         <div class="row">
           <div class="grow">
             <div class="name">图标风格</div>
-            <div class="meta">彩色用 1- 那套，无色用 0- 那套</div>
+            <div class="meta">彩色加原图标配色的圆底，无色去掉底色并改用深色描线</div>
           </div>
           <UiSelect v-model="draft.icon.prefer" :options="ICON_OPTIONS" />
         </div>

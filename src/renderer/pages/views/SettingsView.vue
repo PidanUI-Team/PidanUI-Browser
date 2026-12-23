@@ -98,7 +98,9 @@ onMounted(async () => {
       <h2>功能入口</h2>
       <div class="nav-grid">
         <div v-for="card in NAV" :key="card.go" class="ncard" @click="go(card.go)">
-          <div class="nico"><UiIcon :icon="card.icon" :width="22" :height="22" /></div>
+          <div class="nico">
+            <UiIcon plate :icon="card.icon" :width="22" :height="22" />
+          </div>
           <div class="ntxt">
             <b>{{ card.title }}</b>
             <span v-if="card.ver">版本 {{ about?.app }} · Electron {{ about?.electron }}</span>

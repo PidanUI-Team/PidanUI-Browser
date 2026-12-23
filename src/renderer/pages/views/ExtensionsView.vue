@@ -148,7 +148,7 @@ onUnmounted(() => {
     <div v-if="!items.length" class="card"><div class="empty">还没有装扩展</div></div>
     <div v-else class="card">
       <div v-for="e in items" :key="e.id" class="item">
-        <div class="ico"><UiIcon icon="lucide:puzzle" :width="14" :height="14" /></div>
+        <div class="ico"><UiIcon plate icon="lucide:puzzle" :width="14" :height="14" /></div>
         <div class="grow">
           <div class="name">{{ e.name }}</div>
           <div class="meta">v{{ e.version }} · {{ e.id }}</div>

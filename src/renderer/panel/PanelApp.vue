@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { UiIcon } from '@/icons';
+import { setIconStyle } from '@/icons/plates';
 import type { MenuItem } from '@shared/types';
 
 // 主进程菜单项仍用 /icon/<用途> 传图标名，这里映射到 Lucide 线性图标。
@@ -95,6 +96,7 @@ onMounted(() => {
   window.addEventListener('blur', onBlur);
   window.pidanPanel?.onItems(async (payload) => {
     items.value = (payload && payload.items) || [];
+    setIconStyle(payload && payload.iconStyle);
     index.value = -1;
     await nextTick();
     highlightFirst();
@@ -123,6 +125,7 @@ onUnmounted(() => {
         <div class="mslot">
           <UiIcon
             v-if="menuIcon(it.icon)"
+            plate
             :icon="menuIcon(it.icon) || ''"
             :width="15"
             :height="15"

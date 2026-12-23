@@ -1,6 +1,7 @@
 import { BrowserWindow, ipcMain, screen } from 'electron';
 import path from 'node:path';
 import * as debug from './debug';
+import { getTheme } from './store/settings';
 import type { MenuItem, PanelPayload } from '@shared/types';
 
 // 自绘菜单面板：不用系统原生菜单，全部走这个透明小窗
@@ -143,7 +144,8 @@ export function openMenu(opts: OpenMenuOptions): Promise<BrowserWindow | null> |
       }
     }
     p.setBounds({ x: at.x, y: at.y, width: winW, height: winH });
-    const payload: PanelPayload = { items: list, width };
+    const iconStyle = getTheme().icon?.prefer === 'mono' ? 'mono' : 'color';
+    const payload: PanelPayload = { items: list, width, iconStyle };
     p.webContents.send('panel:items', payload);
     p.show();
     p.focus();

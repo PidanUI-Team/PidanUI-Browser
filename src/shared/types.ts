@@ -207,6 +207,7 @@ export interface MenuItem {
 export interface PanelPayload {
   items: MenuItem[];
   width: number;
+  iconStyle?: 'color' | 'mono';
 }
 
 export interface UiCommand {

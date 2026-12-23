@@ -39,7 +39,9 @@ onMounted(load);
     </div>
     <div v-else class="card">
       <div v-for="b in items" :key="b.id" class="item" @click="open(b.url)">
-        <div class="ico"><UiIcon icon="lucide:bookmark" :width="14" :height="14" /></div>
+        <div class="ico">
+          <UiIcon plate icon="lucide:bookmark" :width="14" :height="14" />
+        </div>
         <div class="grow">
           <div class="name">{{ b.title || b.url }}</div>
           <div class="meta">{{ b.url }}</div>

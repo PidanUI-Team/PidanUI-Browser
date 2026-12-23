@@ -204,7 +204,7 @@ onMounted(boot);
       <div class="card">
         <div class="lockpad">
           <div class="big">
-            <UiIcon class="lock-icon" icon="lucide:lock" :width="34" :height="34" />
+            <UiIcon plate class="lock-icon" icon="lucide:lock" :width="34" :height="34" />
           </div>
           <div class="grow">
             <div class="name">输入主密码解锁</div>
