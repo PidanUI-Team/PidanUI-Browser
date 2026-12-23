@@ -542,7 +542,7 @@ export class TabManager {
       title: t.title,
       url: t.url,
       display: t.display,
-      favicon: t.isInternal ? '/icon/logo' : t.favicon,
+      favicon: t.isInternal ? null : t.favicon,
       loading: t.loading,
       canGoBack: t.canGoBack,
       canGoForward: t.canGoForward,

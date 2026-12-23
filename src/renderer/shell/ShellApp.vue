@@ -79,6 +79,33 @@ const secIcon = computed(() =>
 );
 const reloadIcon = computed(() => (loading.value ? 'lucide:x' : 'lucide:rotate-cw'));
 
+// 内部页与没有 favicon 的站点没有现成图片，按路由映射 Lucide 线性图标
+const INTERNAL_TAB_ICONS: Record<string, string> = {
+  newtab: 'lucide:house',
+  theme: 'lucide:palette',
+  engines: 'lucide:search',
+  passwords: 'lucide:key-round',
+  privacy: 'lucide:shield-check',
+  shortcuts: 'lucide:keyboard',
+  about: 'lucide:info',
+  settings: 'lucide:settings',
+  history: 'lucide:history',
+  bookmarks: 'lucide:bookmark',
+  downloads: 'lucide:download',
+  extensions: 'lucide:puzzle',
+  error: 'lucide:circle-alert',
+};
+
+function tabIcon(t: TabInfo): string {
+  if (!t.url.startsWith('pidan://')) return 'lucide:globe';
+  const host = t.url
+    .slice('pidan://'.length)
+    .split(/[/?#]/, 1)[0]
+    .toLowerCase()
+    .replace(/\.html$/, '');
+  return INTERNAL_TAB_ICONS[host] || 'lucide:globe';
+}
+
 /* ---------------- 主题 ---------------- */
 
 function applyTheme(theme: Theme | null | undefined): void {
@@ -593,7 +620,8 @@ onMounted(() => {
               @pointerup="tabPointerEnd"
               @pointercancel="tabPointerEnd"
             >
-              <img class="tab-fav" :src="t.favicon || '/icon/logo'" alt="" />
+              <img v-if="t.favicon" class="tab-fav" :src="t.favicon" alt="" />
+              <UiIcon v-else class="tab-fav" :icon="tabIcon(t)" :width="15" :height="15" />
               <span class="tab-title">{{ t.title || '新标签页' }}</span>
               <button class="tab-close" title="关闭">
                 <UiIcon icon="lucide:x" :width="11" :height="11" />
@@ -912,6 +940,13 @@ body.maximized .tabstrip {
   flex: 0 0 15px;
   border-radius: 4px;
   object-fit: contain;
+  color: var(--text-dim);
+}
+
+/* 图片 favicon 不受 color 影响，这里只给 Lucide 图标提对比度 */
+.tab:hover .tab-fav,
+.tab.active .tab-fav {
+  color: var(--text);
 }
 
 .tab-title {
@@ -966,6 +1001,7 @@ body.maximized .tabstrip {
   width: 18px;
   height: 18px;
   flex: 0 0 18px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -997,6 +1033,7 @@ body.maximized .tabstrip {
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: rgba(255, 225, 104, 0.55);
@@ -1101,6 +1138,7 @@ body.incognito .frame {
 .winctl button {
   width: 44px;
   height: 40px;
+  padding: 0;
   border: 0;
   background: transparent;
   display: grid;
@@ -1147,6 +1185,7 @@ body.incognito .frame {
 .ibtn {
   width: 30px;
   height: 30px;
+  padding: 0;
   border: 0;
   border-radius: 10px;
   background: transparent;
