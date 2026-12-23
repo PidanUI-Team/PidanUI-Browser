@@ -281,6 +281,7 @@ export const handle: ApiHandler = async (route, url, request) => {
       appearance.apply();
       scrollbars.refresh();
       windowMod.scheduleAll();
+      windowMod.broadcastTheme();
       return json(theme);
     }
 
@@ -289,6 +290,7 @@ export const handle: ApiHandler = async (route, url, request) => {
       appearance.apply();
       scrollbars.refresh();
       windowMod.scheduleAll();
+      windowMod.broadcastTheme();
       return json(theme);
     }
 

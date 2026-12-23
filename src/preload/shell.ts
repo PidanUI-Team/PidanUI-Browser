@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { IpcRendererEvent } from 'electron';
-import type { StateSnapshot, UiCommand } from '@shared/types';
+import type { StateSnapshot, Theme, UiCommand } from '@shared/types';
 
 const listeners = new Set<(state: StateSnapshot) => void>();
 
@@ -26,6 +26,19 @@ ipcRenderer.on('ui:command', (_event: IpcRendererEvent, cmd: UiCommand) => {
   }
 });
 
+// 书签弹窗复用这个 preload，也需要接收主题推送（外壳自己走 ui:state）
+const themeHandlers = new Set<(theme: Theme) => void>();
+
+ipcRenderer.on('page:theme', (_event: IpcRendererEvent, theme: Theme) => {
+  for (const fn of themeHandlers) {
+    try {
+      fn(theme);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+});
+
 contextBridge.exposeInMainWorld('pidan', {
   action: (name: string, payload?: Record<string, unknown>) =>
     ipcRenderer.invoke('ui:action', name, payload || {}),
@@ -38,6 +51,10 @@ contextBridge.exposeInMainWorld('pidan', {
   onCommand: (fn: (cmd: UiCommand) => void) => {
     commandHandlers.add(fn);
     return () => commandHandlers.delete(fn);
+  },
+  onTheme: (fn: (theme: Theme) => void) => {
+    themeHandlers.add(fn);
+    return () => themeHandlers.delete(fn);
   },
   platform: process.platform,
 });

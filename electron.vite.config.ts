@@ -40,6 +40,7 @@ export default defineConfig({
         input: {
           shell: resolve(__dirname, 'src/preload/shell.ts'),
           panel: resolve(__dirname, 'src/preload/panel.ts'),
+          page: resolve(__dirname, 'src/preload/page.ts'),
         },
         output: { entryFileNames: '[name].js' },
       },

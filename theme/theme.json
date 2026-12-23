@@ -7,7 +7,6 @@
     "mode": "system"
   },
   "window": {
-    "radius": 16,
     "inset": 8,
     "transparent": true
   },
@@ -42,7 +41,6 @@
     "danger": "#FF8A8A"
   },
   "radius": {
-    "window": 16,
     "tab": 12,
     "control": 14,
     "card": 18,

@@ -1,5 +1,6 @@
 import { WebContentsView } from 'electron';
 import type { BrowserWindow, WebContents } from 'electron';
+import path from 'node:path';
 import * as sessionMod from './session';
 import * as history from './store/history';
 import * as bookmarks from './store/bookmarks';
@@ -196,6 +197,8 @@ export class TabManager {
   newView(): WebContentsView {
     const view = new WebContentsView({
       webPreferences: {
+        // 内部页靠它接收主题推送；外站页面在 preload 里按协议拦掉，不会拿到桥
+        preload: path.join(__dirname, '../preload/page.js'),
         partition: this.partition,
         contextIsolation: true,
         nodeIntegration: false,

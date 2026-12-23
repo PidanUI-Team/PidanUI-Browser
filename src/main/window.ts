@@ -1,4 +1,4 @@
-import { app, BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow, screen, webContents } from 'electron';
 import path from 'node:path';
 import * as debug from './debug';
 import { TabManager } from './tabs';
@@ -111,6 +111,26 @@ export function scheduleState(rec?: WindowRecord | null): void {
 // 主题变更或系统深浅色切换时，所有窗口都要重新推状态
 export function scheduleAll(): void {
   for (const r of records.values()) scheduleState(r);
+}
+
+// 主题写入后推给所有 pidan:// 页面（内部页 / 书签弹窗）；外站页面既不接收，预加载也不会向它们暴露桥
+export function broadcastTheme(): void {
+  const theme = settings.getTheme();
+  for (const wc of webContents.getAllWebContents()) {
+    if (wc.isDestroyed()) continue;
+    let url = '';
+    try {
+      url = wc.getURL();
+    } catch {
+      continue;
+    }
+    if (!url.startsWith('pidan://')) continue;
+    try {
+      wc.send('page:theme', theme);
+    } catch {
+      /* 视图可能正在销毁 */
+    }
+  }
 }
 
 function saveBounds(rec?: WindowRecord | null): void {

@@ -17,7 +17,6 @@ export interface ThemeColor {
 }
 
 export interface ThemeRadius {
-  window: number;
   tab: number;
   control: number;
   card: number;
@@ -65,7 +64,7 @@ export interface Theme {
   name: string;
   icon: { prefer: 'color' | 'mono' };
   appearance: ThemeAppearance;
-  window: { radius: number; inset: number; transparent: boolean };
+  window: { inset: number; transparent: boolean };
   layout: ThemeLayout;
   color: ThemeColor;
   // 深色模式下覆盖基础界面色，主色与辅助色继续沿用 color 里的值
