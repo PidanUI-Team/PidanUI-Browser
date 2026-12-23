@@ -128,17 +128,8 @@ onMounted(async () => {
   min-height: 100vh;
   place-items: center;
   background:
-    radial-gradient(
-      680px 320px at 50% -10%,
-      rgba(255, 225, 104, 0.55) 0%,
-      rgba(255, 253, 245, 0) 70%
-    ),
-    radial-gradient(
-      520px 300px at 88% 108%,
-      rgba(255, 182, 193, 0.35) 0%,
-      rgba(255, 253, 245, 0) 70%
-    ),
-    var(--cream);
+    radial-gradient(680px 320px at 50% -10%, var(--glow-primary) 0%, transparent 70%),
+    radial-gradient(520px 300px at 88% 108%, var(--glow-pink) 0%, transparent 70%), var(--cream);
 }
 
 .nt {
@@ -163,7 +154,7 @@ onMounted(async () => {
   border: 1px solid var(--line);
   border-radius: var(--pill);
   background: var(--surface);
-  box-shadow: 0 6px 20px rgba(74, 63, 53, 0.07);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--shadow) 7%, transparent);
   transition: border-color 160ms ease;
 
   &:focus-within {
@@ -207,7 +198,7 @@ onMounted(async () => {
   transition: background 140ms ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.75);
+    background: var(--glass-strong);
   }
 
   .ico {
@@ -219,7 +210,7 @@ onMounted(async () => {
     color: #fff;
     font-size: 17px;
     font-weight: 700;
-    box-shadow: 0 6px 14px rgba(74, 63, 53, 0.14);
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--shadow) 14%, transparent);
   }
 
   .lbl {

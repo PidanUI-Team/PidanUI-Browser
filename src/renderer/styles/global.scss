@@ -2,18 +2,45 @@
 // 页面专属外观仍一律下沉到 scoped Sass。
 @use './reka';
 :root {
+  // 基础色默认值跟 theme/theme.json 一致；light-dark() 让首帧按系统深浅色直接画对，
+  // 运行后再由 paintTheme / applyThemeVars 写回解析后的主题色（内联变量优先级更高）。
+  color-scheme: light dark;
+
   --primary: #ffe168;
   --primary-deep: #f5c518;
   --pink: #ffb6c1;
   --blue: #8fd3f4;
   --mint: #a8e6cf;
-  --cream: #fffdf5;
-  --surface: #ffffff;
-  --surface-alt: #fff8e1;
-  --line: #f0e6d2;
-  --text: #4a3f35;
-  --text-dim: #9a8f86;
-  --danger: #ff7a7a;
+  --cream: light-dark(#fffdf5, #1e1a16);
+  --surface: light-dark(#ffffff, #2a241f);
+  --surface-alt: light-dark(#fff8e1, #352e27);
+  --line: light-dark(#f0e6d2, #463d34);
+  --text: light-dark(#4a3f35, #f5ebdc);
+  --text-dim: light-dark(#9a8f86, #a79b8c);
+  --danger: light-dark(#ff7a7a, #ff8a8a);
+
+  // 语义辅助色：浅色奶油体系与深色暖棕体系共用一套名字，组件不再写死 RGB 字面量
+  --on-primary: #4a3f35;
+  --shadow: light-dark(#4a3f35, #000000);
+  --scrim: light-dark(rgba(74, 63, 53, 0.18), rgba(0, 0, 0, 0.55));
+  --glass: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05));
+  --glass-strong: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.09));
+  --wash: light-dark(rgba(74, 63, 53, 0.07), rgba(255, 255, 255, 0.07));
+  --wash-strong: light-dark(rgba(74, 63, 53, 0.12), rgba(255, 255, 255, 0.1));
+  --ok-text: light-dark(#2f7a5f, #7fe3b4);
+  --ok-bg: light-dark(rgba(168, 230, 207, 0.35), rgba(126, 217, 173, 0.16));
+  --ok-line: light-dark(rgba(168, 230, 207, 0.8), rgba(126, 217, 173, 0.4));
+  --warn-text: light-dark(#7a6320, #f1d47a);
+  --warn-bg: light-dark(rgba(255, 225, 104, 0.22), rgba(255, 225, 104, 0.12));
+  --warn-line: light-dark(rgba(245, 197, 24, 0.35), rgba(245, 197, 24, 0.3));
+  --bad-text: light-dark(#a8455a, #ff9fb1);
+  --bad-bg: light-dark(rgba(255, 182, 193, 0.3), rgba(255, 154, 170, 0.16));
+  --bad-line: light-dark(rgba(255, 182, 193, 0.7), rgba(255, 154, 170, 0.38));
+  --glow-primary: light-dark(rgba(255, 225, 104, 0.55), rgba(255, 225, 104, 0.14));
+  --glow-pink: light-dark(rgba(255, 182, 193, 0.35), rgba(255, 142, 170, 0.1));
+  --incognito-top: light-dark(#efe9df, #2b2622);
+  --incognito-bottom: light-dark(#e7e0d4, #241f1c);
+  --bubble-line: light-dark(rgba(230, 200, 120, 0.7), rgba(230, 200, 120, 0.35));
 
   --r-window: 16px;
   --r-tab: 12px;

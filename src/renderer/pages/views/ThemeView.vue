@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { onMounted, ref, watchEffect } from 'vue';
+import { onMounted, onUnmounted, ref, watchEffect } from 'vue';
 import ColorPicker from '@/components/ColorPicker.vue';
 import UiSelect from '@/components/UiSelect.vue';
 import UiSlider from '@/components/UiSlider.vue';
 import UiSwitch from '@/components/UiSwitch.vue';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { shade } from '@/composables/format';
-import { setIconStyle } from '@/icons/plates';
+import { paintTheme, syncThemeCache, systemPrefersDark } from '@/composables/useThemeVars';
+import { normalizeAppearanceMode } from '@shared/appearance';
 import type { Theme } from '@shared/types';
 
 const TAB_OPTIONS = [
@@ -16,6 +17,11 @@ const TAB_OPTIONS = [
 const ICON_OPTIONS = [
   { label: '彩色', value: 'color' },
   { label: '无色', value: 'mono' },
+];
+const APPEARANCE_OPTIONS = [
+  { label: '跟随系统', value: 'system' },
+  { label: '浅色模式', value: 'light' },
+  { label: '深色模式', value: 'dark' },
 ];
 
 const PRESETS = [
@@ -31,10 +37,22 @@ const PRESETS = [
 const draft = ref<Theme | null>(null);
 const motionOn = ref(true);
 const saved = ref(false);
+// 跟随系统时，系统深浅色变化要实时反映到预览里
+const systemDark = ref(systemPrefersDark());
+const darkQuery =
+  typeof window !== 'undefined' && window.matchMedia
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+
+function onSystemScheme(e: MediaQueryListEvent): void {
+  systemDark.value = e.matches;
+}
 
 function cloneTheme(theme: Theme): Theme {
   const d = JSON.parse(JSON.stringify(theme)) as Theme;
   d.color = d.color || ({} as Theme['color']);
+  d.dark = d.dark || {};
+  d.appearance = d.appearance || { mode: 'system' };
   d.radius = d.radius || ({} as Theme['radius']);
   d.window = d.window || ({} as Theme['window']);
   d.icon = d.icon || { prefer: 'color' };
@@ -61,21 +79,22 @@ function setWinRadius(v: number): void {
   draft.value.radius.card = Math.max(10, v + 2);
 }
 
+// 预览直接复用正式绘制逻辑，切外观下拉时整页跟着变色
 watchEffect(() => {
   const d = draft.value;
   if (!d) return;
-  const r = document.documentElement.style;
-  r.setProperty('--primary', d.color.primary);
-  r.setProperty('--pink', d.color.pink);
-  r.setProperty('--blue', d.color.blue);
-  r.setProperty('--r-card', d.radius.card + 'px');
-  setIconStyle(d.icon.prefer);
+  const mode = normalizeAppearanceMode(d.appearance && d.appearance.mode);
+  const scheme =
+    mode === 'dark' ? 'dark' : mode === 'light' ? 'light' : systemDark.value ? 'dark' : 'light';
+  paintTheme(d, scheme);
 });
 
 async function save(): Promise<void> {
   const d = draft.value;
   if (!d) return;
-  await apiPost('theme/set', {
+  const appearance = { mode: normalizeAppearanceMode(d.appearance && d.appearance.mode) };
+  const theme = await apiPost<Theme>('theme/set', {
+    appearance,
     color: {
       primary: d.color.primary,
       primaryDeep: d.color.primaryDeep,
@@ -92,6 +111,7 @@ async function save(): Promise<void> {
     home: { mascot: d.home.mascot || 'egg-a' },
     motion: { enabled: motionOn.value },
   });
+  syncThemeCache(theme);
   saved.value = true;
   setTimeout(() => (saved.value = false), 1200);
 }
@@ -102,9 +122,14 @@ async function reset(): Promise<void> {
 }
 
 onMounted(async () => {
+  darkQuery?.addEventListener('change', onSystemScheme);
   const theme = await apiGet<Theme>('theme');
   draft.value = cloneTheme(theme);
   motionOn.value = !(theme.motion && theme.motion.enabled === false);
+});
+
+onUnmounted(() => {
+  darkQuery?.removeEventListener('change', onSystemScheme);
 });
 </script>
 
@@ -120,6 +145,19 @@ onMounted(async () => {
       <div class="head-actions">
         <button class="btn" @click="reset">恢复默认</button>
         <button class="btn primary" @click="save">{{ saved ? '已保存' : '保存' }}</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>外观</h2>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <div class="name">深浅模式</div>
+            <div class="meta">跟随系统会随系统的深浅色设置自动切换，默认跟随系统</div>
+          </div>
+          <UiSelect v-model="draft.appearance.mode" :options="APPEARANCE_OPTIONS" />
+        </div>
       </div>
     </div>
 
@@ -279,14 +317,14 @@ onMounted(async () => {
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  border: 2px solid var(--glass-strong);
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(74, 63, 53, 0.16);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow) 16%, transparent);
   cursor: pointer;
   transition: border-color 140ms ease;
 
   &:hover {
-    border-color: rgba(74, 63, 53, 0.45);
+    border-color: color-mix(in srgb, var(--text) 45%, transparent);
   }
   &.on {
     outline: 2px solid var(--text);
@@ -311,7 +349,7 @@ onMounted(async () => {
   border: 2px solid transparent;
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 4px 12px rgba(74, 63, 53, 0.08);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow) 8%, transparent);
   cursor: pointer;
   transition:
     border-color 180ms ease,
@@ -328,7 +366,7 @@ onMounted(async () => {
   }
   &.on {
     border-color: var(--primary);
-    background: #fffdf6;
+    background: var(--surface-alt);
   }
 }
 .preview-card {
@@ -344,7 +382,7 @@ onMounted(async () => {
   height: 40px;
   border-radius: 14px;
   background: var(--primary);
-  box-shadow: 0 6px 14px rgba(74, 63, 53, 0.16);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--shadow) 16%, transparent);
 }
 .preview-bar {
   width: 100%;

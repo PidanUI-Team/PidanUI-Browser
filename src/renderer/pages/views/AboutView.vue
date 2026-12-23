@@ -269,7 +269,7 @@ onUnmounted(stopPolling);
     width: 52px;
     height: 52px;
     border-radius: 16px;
-    box-shadow: 0 6px 16px rgba(74, 63, 53, 0.18);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--shadow) 18%, transparent);
   }
 }
 .note-spaced {

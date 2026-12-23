@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { UiIcon } from '@/icons';
-import { setIconStyle } from '@/icons/plates';
-import { kebab } from '@/composables/format';
+import { paintTheme, systemPrefersDark } from '@/composables/useThemeVars';
+import { resolveScheme } from '@shared/appearance';
 import type {
   StateSnapshot,
   SuggestItem,
@@ -122,10 +122,10 @@ function onFaviconError(url: string | null): void {
 
 function applyTheme(theme: Theme | null | undefined): void {
   if (!theme) return;
-  setIconStyle(theme.icon && theme.icon.prefer);
+  // 颜色与深浅模式交给统一入口，外壳只继续处理圆角 / 动效 / 文案 / 布局；
+  // 这里用随状态下发的新主题解析模式，避免依赖 matchMedia 事件与 IPC 的先后顺序
+  paintTheme(theme, resolveScheme(theme, systemPrefersDark()));
   const r = document.documentElement.style;
-  const c = theme.color || {};
-  for (const k in c) r.setProperty('--' + kebab(k), c[k]);
   const rad = theme.radius || {};
   r.setProperty('--r-window', (rad.window || 16) + 'px');
   r.setProperty('--r-tab', (rad.tab || 12) + 'px');
@@ -916,7 +916,7 @@ body.maximized .tabstrip {
   gap: 7px;
   padding: 0 6px 0 9px;
   border-radius: 15px 15px 9px 9px;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--glass);
   border: 1px solid transparent;
   cursor: default;
   transition:
@@ -926,13 +926,13 @@ body.maximized .tabstrip {
 }
 
 .tab:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-strong);
 }
 
 .tab.active {
   background: var(--surface);
   border-color: var(--line);
-  box-shadow: 0 2px 6px rgba(74, 63, 53, 0.09);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow) 9%, transparent);
 }
 
 .tab.active::after {
@@ -949,7 +949,7 @@ body.maximized .tabstrip {
 
 .tab.dragging {
   transform: scale(1.03);
-  box-shadow: 0 8px 18px rgba(74, 63, 53, 0.18);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--shadow) 18%, transparent);
   z-index: 20;
 }
 
@@ -1055,7 +1055,7 @@ body.maximized .tabstrip {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 225, 104, 0.55);
+  background: color-mix(in srgb, var(--primary) 55%, transparent);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1070,25 +1070,26 @@ body.maximized .tabstrip {
 .tab-new svg {
   width: 15px;
   height: 15px;
-  color: #6b5f52;
+  color: var(--on-primary);
 }
 
-.tab-new:hover svg {
-  color: var(--text);
-}
-
-/* 纵向侧栏里的新建按钮做成奶白圆片，别在浅底上糊成一片 */
+/* 纵向侧栏里的新建按钮是一枚中性圆片，深浅色下都靠表面色区分 */
 body.vertical .tab-new {
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
   margin: 0 auto 4px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 4px 10px rgba(74, 63, 53, 0.08);
+  color: var(--text);
+  background: var(--glass-strong);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--shadow) 8%, transparent);
+}
+
+body.vertical .tab-new svg {
+  color: var(--text);
 }
 
 body.vertical .tab-new:hover {
-  background: #fff;
+  background: var(--surface);
 }
 
 .drag-fill {
@@ -1109,12 +1110,12 @@ body.vertical .tab-new:hover {
   letter-spacing: 0.6px;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 6px rgba(74, 63, 53, 0.28);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow) 28%, transparent);
   -webkit-app-region: no-drag;
 }
 
 body.incognito .frame {
-  background: linear-gradient(180deg, #efe9df 0%, #e7e0d4 100%);
+  background: linear-gradient(180deg, var(--incognito-top) 0%, var(--incognito-bottom) 100%);
 }
 
 /* 扩展工具栏图标 */
@@ -1137,7 +1138,7 @@ body.incognito .frame {
 }
 
 .ebtn:hover {
-  background: rgba(74, 63, 53, 0.08);
+  background: var(--wash);
 }
 
 .ebtn img,
@@ -1167,7 +1168,7 @@ body.incognito .frame {
 }
 
 .winctl button:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-strong);
 }
 
 .winctl button.wclose:hover {
@@ -1215,7 +1216,7 @@ body.incognito .frame {
 }
 
 .ibtn:hover {
-  background: rgba(74, 63, 53, 0.07);
+  background: var(--wash);
 }
 
 .ibtn[disabled] {
@@ -1239,7 +1240,7 @@ body.incognito .frame {
 }
 
 .ibtn.chip:hover {
-  background: rgba(74, 63, 53, 0.06);
+  background: var(--wash);
 }
 
 .ibtn.chip svg {
@@ -1266,7 +1267,7 @@ body.incognito .frame {
 }
 
 .tab-new.chip.sm:hover {
-  background: rgba(74, 63, 53, 0.06);
+  background: var(--wash);
 }
 
 /* 窗口控件：统一 Lucide 线稿，跟随按钮文字色 */
@@ -1275,14 +1276,14 @@ body.incognito .frame {
   height: 34px;
   border-radius: 12px;
   background: transparent;
-  color: #7a6d60;
+  color: var(--text-dim);
   transition:
     background var(--fast) ease,
     color var(--fast) ease;
 }
 
 .winctl button.wchip:hover {
-  background: rgba(74, 63, 53, 0.07);
+  background: var(--wash);
   color: var(--text);
 }
 
@@ -1292,7 +1293,7 @@ body.incognito .frame {
 }
 
 .winctl button.wchip.wclose:hover {
-  background: #ff7a7a;
+  background: var(--danger);
   color: #fff;
 }
 
@@ -1388,7 +1389,7 @@ body.incognito .frame {
 }
 
 .star-in:hover {
-  background: rgba(245, 180, 24, 0.16);
+  background: color-mix(in srgb, var(--primary-deep) 16%, transparent);
 }
 
 .star-in:hover svg,
@@ -1431,7 +1432,7 @@ body.incognito .frame {
   align-items: center;
   gap: 6px;
   padding: 0 6px 0 8px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, var(--surface) 30%);
+  background: linear-gradient(90deg, transparent 0, var(--surface) 30%);
   border-left: 1px solid var(--line);
   font-size: 11.5px;
   color: var(--text-dim);
@@ -1549,7 +1550,7 @@ body.incognito .frame {
   height: 22px;
   padding: 0 9px;
   border-radius: var(--pill);
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--glass);
   border: 1px solid transparent;
   font-size: 12px;
   color: var(--text);
@@ -1593,7 +1594,7 @@ body.incognito .frame {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  box-shadow: 0 12px 28px rgba(74, 63, 53, 0.14);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--shadow) 14%, transparent);
   overflow: hidden;
   z-index: 30;
   animation: drop 160ms var(--spring);
@@ -1668,7 +1669,7 @@ body.vertical .tabstrip {
   align-items: stretch;
   gap: 4px;
   padding: 44px 8px 10px;
-  background: linear-gradient(180deg, rgba(255, 248, 225, 0.92) 0%, rgba(255, 253, 245, 0.96) 100%);
+  background: linear-gradient(180deg, var(--surface-alt) 0%, var(--cream) 100%);
   border-right: 1px solid var(--line);
   overflow: hidden;
 }
@@ -1714,7 +1715,7 @@ body.vertical .tab {
 
 body.vertical .tab.active {
   background: var(--surface);
-  box-shadow: 0 2px 8px rgba(74, 63, 53, 0.1);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow) 10%, transparent);
 }
 
 /* 选中态从下划线改成左侧竖条 */

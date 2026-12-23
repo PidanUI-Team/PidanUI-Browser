@@ -156,7 +156,7 @@ onUnmounted(() => {
   position: absolute;
   inset: 8px;
   background: var(--surface);
-  border: 1px solid rgba(240, 230, 210, 0.95);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 14px 18px 12px;
   display: flex;
@@ -215,7 +215,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
-  color: #7d7167;
+  color: var(--text-dim);
 }
 
 .row > span {
@@ -233,7 +233,7 @@ onUnmounted(() => {
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   outline: none;
   text-align: left;
 }
@@ -241,7 +241,7 @@ onUnmounted(() => {
 .row input:focus,
 .folder-btn[aria-expanded='true'] {
   border-color: var(--primary-deep);
-  box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-deep) 18%, transparent);
 }
 
 /* 文件夹下拉 */
@@ -263,7 +263,7 @@ onUnmounted(() => {
 
 .folder-btn .chev {
   margin-left: auto;
-  color: #b9ae9f;
+  color: var(--text-dim);
   transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -311,16 +311,17 @@ onUnmounted(() => {
 }
 
 .folder-item:hover {
-  background: #fff4cf;
+  background: var(--surface-alt);
 }
 
 .folder-item.on {
   background: var(--primary);
+  color: var(--on-primary);
   font-weight: 600;
 }
 
 .folder-item.new {
-  color: #b98800;
+  color: var(--primary-deep);
   border-top: 1px dashed var(--line);
   margin-top: 3px;
   padding-top: 3px;
@@ -348,7 +349,7 @@ onUnmounted(() => {
   font-family: inherit;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
   transition: background 120ms ease;
@@ -361,9 +362,10 @@ onUnmounted(() => {
 .actions button.primary {
   background: var(--primary);
   border-color: var(--primary-deep);
+  color: var(--on-primary);
 }
 
 .actions button.primary:hover {
-  background: #ffd93a;
+  background: var(--primary);
 }
 </style>

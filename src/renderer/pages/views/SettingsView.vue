@@ -11,7 +11,7 @@ const NAV = [
     go: 'theme',
     icon: 'lucide:palette',
     title: '主题与外观',
-    desc: '主色、圆角、图标风格、动效',
+    desc: '深浅模式、主色、圆角、图标风格、动效',
   },
   { go: 'engines', icon: 'lucide:search', title: '搜索引擎', desc: '改模板、加引擎、设默认' },
   { go: 'passwords', icon: 'lucide:lock', title: '密码与自动填充', desc: '本地加密密码库' },

@@ -63,8 +63,7 @@ onMounted(async () => {
   min-height: 100vh;
   place-items: center;
   background:
-    radial-gradient(600px 320px at 50% 0%, rgba(255, 182, 193, 0.3) 0%, rgba(255, 253, 245, 0) 70%),
-    var(--cream);
+    radial-gradient(600px 320px at 50% 0%, var(--glow-pink) 0%, transparent 70%), var(--cream);
 }
 
 .err {
@@ -90,14 +89,14 @@ onMounted(async () => {
     .btn {
       height: 36px;
       padding: 0 20px;
-      border: 1px solid rgba(214, 178, 40, 0.55);
+      border: 1px solid color-mix(in srgb, var(--primary-deep) 55%, transparent);
       border-radius: 999px;
-      background: #fffdf5;
+      background: var(--surface);
       color: var(--text);
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 600;
-      box-shadow: 0 3px 10px rgba(196, 150, 0, 0.14);
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--shadow) 14%, transparent);
 
       &:hover {
         border-color: var(--primary-deep);
@@ -107,6 +106,7 @@ onMounted(async () => {
       &.primary {
         border-color: #e8b423;
         background: linear-gradient(180deg, #ffd95c 0%, #f5c518 100%);
+        color: var(--on-primary);
       }
     }
   }

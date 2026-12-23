@@ -88,7 +88,7 @@ function applyHex(): void {
   width: 18px;
   height: 18px;
   border-radius: 7px;
-  box-shadow: inset 0 0 0 1px rgba(74, 63, 53, 0.12);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shadow) 12%, transparent);
 }
 
 .ucolor-hex {
@@ -108,7 +108,7 @@ function applyHex(): void {
 .uswatch {
   width: 100%;
   padding: 0;
-  border: 1px solid rgba(74, 63, 53, 0.1);
+  border: 1px solid var(--line);
   border-radius: 9px;
   aspect-ratio: 1;
   cursor: pointer;

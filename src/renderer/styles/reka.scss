@@ -25,6 +25,8 @@
   &.primary {
     border-color: var(--primary-deep);
     background: linear-gradient(180deg, var(--primary) 0%, var(--primary-deep) 100%);
+    // 主色是固定的奶油黄，深色模式下文字也要保持深色才看得清
+    color: var(--on-primary);
     font-weight: 600;
   }
 
@@ -83,7 +85,7 @@ select.field {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 12px 28px rgba(74, 63, 53, 0.16);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--shadow) 16%, transparent);
   animation: rk-fade 120ms ease;
 }
 
@@ -93,7 +95,7 @@ select.field {
   z-index: 300;
   display: grid;
   place-items: center;
-  background: rgba(74, 63, 53, 0.18);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   animation: rk-fade 120ms ease;
 }
@@ -105,7 +107,7 @@ select.field {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--surface);
-  box-shadow: 0 18px 40px rgba(74, 63, 53, 0.2);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--shadow) 20%, transparent);
   animation: rk-fade 140ms ease;
 }
 
@@ -277,7 +279,7 @@ select.field {
   border: 2px solid #fff;
   border-radius: 50%;
   background: var(--primary-deep);
-  box-shadow: 0 1px 3px rgba(74, 63, 53, 0.2);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow) 20%, transparent);
   outline: none;
 }
 

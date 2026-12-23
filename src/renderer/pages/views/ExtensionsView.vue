@@ -234,9 +234,9 @@ onUnmounted(() => {
   padding: 12px 16px;
   border-radius: 14px;
   cursor: pointer;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow) 8%, transparent);
   font-size: 14px;
   font-weight: 600;
   color: var(--text);
@@ -270,22 +270,23 @@ onUnmounted(() => {
   height: 38px;
   padding: 0 12px;
   border-radius: 11px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
   font-size: 13px;
   outline: none;
 }
 .idrow input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(254, 204, 51, 0.22);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-deep) 22%, transparent);
 }
 .drop {
   margin: 0 16px 10px;
-  border: 2px dashed rgba(0, 0, 0, 0.12);
+  border: 2px dashed var(--line);
   border-radius: 14px;
   padding: 18px;
   text-align: center;
-  color: #8a8a99;
+  color: var(--text-dim);
   font-size: 13px;
   transition:
     border-color 0.15s,
@@ -294,8 +295,8 @@ onUnmounted(() => {
 }
 .drop.over {
   border-color: var(--primary);
-  background: rgba(254, 204, 51, 0.12);
-  color: #6a6a78;
+  background: color-mix(in srgb, var(--primary-deep) 12%, transparent);
+  color: var(--text);
 }
 .status {
   display: flex;
@@ -303,7 +304,7 @@ onUnmounted(() => {
   gap: 6px;
   margin: 0 16px 14px;
   font-size: 13px;
-  color: #6a6a78;
+  color: var(--text-dim);
   min-height: 18px;
   white-space: pre-wrap;
 
@@ -324,10 +325,10 @@ onUnmounted(() => {
   }
 }
 .status.err {
-  color: #d9534f;
+  color: var(--bad-text);
 }
 .status.ok {
-  color: #2f9e5f;
+  color: var(--ok-text);
 }
 .store-section {
   margin-top: 22px;

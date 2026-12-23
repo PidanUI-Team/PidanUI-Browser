@@ -190,9 +190,9 @@ defineExpose({ leave });
   bottom: calc(100% - 6px);
   left: 50%;
   padding: 7px 13px;
-  border: 1px solid rgba(230, 200, 120, 0.7);
+  border: 1px solid var(--bubble-line);
   border-radius: 16px;
-  background: #fffdf5;
+  background: var(--surface);
   box-shadow: 0 8px 20px rgba(196, 150, 0, 0.2);
   color: var(--text);
   font-size: 12.5px;
@@ -209,9 +209,9 @@ defineExpose({ leave });
     width: 9px;
     height: 9px;
     margin-left: -4px;
-    border-right: 1px solid rgba(230, 200, 120, 0.7);
-    border-bottom: 1px solid rgba(230, 200, 120, 0.7);
-    background: #fffdf5;
+    border-right: 1px solid var(--bubble-line);
+    border-bottom: 1px solid var(--bubble-line);
+    background: var(--surface);
     content: '';
     transform: rotate(45deg);
   }
@@ -228,8 +228,8 @@ defineExpose({ leave });
       top: -5px;
       bottom: auto;
       border: 0;
-      border-top: 1px solid rgba(230, 200, 120, 0.7);
-      border-left: 1px solid rgba(230, 200, 120, 0.7);
+      border-top: 1px solid var(--bubble-line);
+      border-left: 1px solid var(--bubble-line);
     }
   }
 }

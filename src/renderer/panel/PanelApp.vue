@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { UiIcon } from '@/icons';
 import { setIconStyle } from '@/icons/plates';
+import { applyThemeVars } from '@/composables/useThemeVars';
 import type { MenuItem } from '@shared/types';
 
 // 主进程菜单项仍用 /icon/<用途> 传图标名，这里映射到 Lucide 线性图标。
@@ -97,6 +98,8 @@ onMounted(() => {
   window.pidanPanel?.onItems(async (payload) => {
     items.value = (payload && payload.items) || [];
     setIconStyle(payload && payload.iconStyle);
+    // 面板窗口常驻，主题可能在两次打开之间改过，每次弹出时重新取一遍
+    void applyThemeVars();
     index.value = -1;
     await nextTick();
     highlightFirst();
@@ -162,7 +165,7 @@ onUnmounted(() => {
   inset: 8px;
   padding: 6px;
   background: var(--surface);
-  border: 1px solid rgba(240, 230, 210, 0.9);
+  border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -189,11 +192,11 @@ onUnmounted(() => {
 }
 
 .mrow.danger {
-  color: #c9484f;
+  color: var(--bad-text);
 }
 
 .mrow.danger:hover {
-  background: rgba(255, 182, 193, 0.28);
+  background: var(--bad-bg);
 }
 
 .mslot {
