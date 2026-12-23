@@ -87,9 +87,9 @@ export class TabManager {
     this.win = win;
     this.partition = opts.partition || sessionMod.PERSIST;
     this.recordHistory = opts.recordHistory !== false;
-    this.radiusSupport =
-      typeof (WebContentsView.prototype as unknown as RadiusView).setBorderRadius === 'function';
-    this.inset = this.radiusSupport ? 4 : 8;
+    // 原生窗口外框由系统绘制，内容层不必再留透明内边距或自设圆角。
+    this.radiusSupport = false;
+    this.inset = 0;
     // 标签休眠：非活动标签待够时间就卸掉 WebContentsView，只留元数据，切回来再重建
     this.sleepTimer = setInterval(() => this.reap(), 20000);
     if (this.sleepTimer.unref) this.sleepTimer.unref();

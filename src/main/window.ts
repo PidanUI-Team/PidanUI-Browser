@@ -18,7 +18,6 @@ interface WindowRecord {
   extensions: ToolbarExtension[];
   stateTimer: NodeJS.Timeout | null;
   boundsTimer: NodeJS.Timeout | null;
-  resizeTimer: NodeJS.Timeout | null;
 }
 
 const records = new Map<number, WindowRecord>();
@@ -94,7 +93,10 @@ export function scheduleState(rec?: WindowRecord | null): void {
     if (!r.win || r.win.isDestroyed()) return;
     if (r.win.webContents.isDestroyed()) return;
     const snap = snapshot(r);
-    // 窗口标题跟着当前标签页走（无边框窗口看不到，但任务栏、Alt+Tab、任务管理器都用它）
+    // 原生外框底色跟着主题奶油色走，避免窗口边缘与页面底色不一致
+    const bg = snap.theme.color?.cream || '#FFFDF5';
+    if (r.win.getBackgroundColor() !== bg) r.win.setBackgroundColor(bg);
+    // 窗口标题跟着当前标签页走（自绘标题栏看不到，但任务栏、Alt+Tab、任务管理器都用它）
     const active = r.tabs ? r.tabs.active : null;
     const name = (active && (active.title || active.display)) || '新标签页';
     const title = r.incognito ? 'PidanUI Browser（无痕） - ' + name : 'PidanUI Browser - ' + name;
@@ -153,11 +155,14 @@ export function createWindow(opts: { incognito?: boolean; startUrl?: string } = 
     y: incognito ? undefined : y,
     minWidth: 900,
     minHeight: 560,
-    frame: false,
-    transparent: true,
-    backgroundColor: '#00000000',
+    // 保留系统窗口外框（非 frame:false），通过 hidden 标题栏隐藏系统标题栏，
+    // 只显示自绘按钮；最大化/最小化/贴靠都走 Windows 原生动画。
+    frame: true,
+    titleBarStyle: 'hidden',
+    transparent: false,
+    backgroundColor: settings.getTheme().color?.cream || '#FFFDF5',
     show: false,
-    hasShadow: false,
+    hasShadow: true,
     icon: path.join(app.getAppPath(), 'assets', 'brand', 'pidan.png'),
     title: incognito ? 'PidanUI · 无痕' : 'PidanUI Browser',
     webPreferences: {
@@ -180,7 +185,6 @@ export function createWindow(opts: { incognito?: boolean; startUrl?: string } = 
     extensions: [],
     stateTimer: null,
     boundsTimer: null,
-    resizeTimer: null,
   };
   records.set(rec.id, rec);
   activeId = rec.id;
@@ -339,53 +343,6 @@ export function minimize(rec?: WindowRecord | null): void {
 export function closeWindow(rec?: WindowRecord | null): void {
   const r = rec || current();
   if (r && !r.win.isDestroyed()) r.win.close();
-}
-
-export function beginResize(dir: string, rec?: WindowRecord | null): void {
-  const r = rec || current();
-  if (!r) return;
-  endResize(r);
-  const win = r.win;
-  if (win.isDestroyed() || win.isMaximized() || win.isFullScreen()) return;
-  const start = win.getBounds();
-  const startPt = screen.getCursorScreenPoint();
-  const MIN_W = 900;
-  const MIN_H = 560;
-
-  r.resizeTimer = setInterval(() => {
-    if (win.isDestroyed()) {
-      endResize(r);
-      return;
-    }
-    const pt = screen.getCursorScreenPoint();
-    const dx = pt.x - startPt.x;
-    const dy = pt.y - startPt.y;
-    let { x, y, width, height } = start;
-
-    if (dir.includes('e')) width = Math.max(MIN_W, start.width + dx);
-    if (dir.includes('s')) height = Math.max(MIN_H, start.height + dy);
-    if (dir.includes('w')) {
-      const nw = Math.max(MIN_W, start.width - dx);
-      x = start.x + (start.width - nw);
-      width = nw;
-    }
-    if (dir.includes('n')) {
-      const nh = Math.max(MIN_H, start.height - dy);
-      y = start.y + (start.height - nh);
-      height = nh;
-    }
-
-    win.setBounds({ x, y, width, height }, false);
-  }, 16);
-}
-
-export function endResize(rec?: WindowRecord | null): void {
-  const r = rec || current();
-  if (r && r.resizeTimer) {
-    clearInterval(r.resizeTimer);
-    r.resizeTimer = null;
-    saveBoundsDebounced(r);
-  }
 }
 
 export function withContext<T>(rec: WindowRecord | null, fn: () => T): T {

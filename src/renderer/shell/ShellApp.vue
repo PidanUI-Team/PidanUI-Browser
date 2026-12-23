@@ -402,6 +402,11 @@ function winClick(which: 'min' | 'max' | 'close'): void {
   else api.action('win.close');
 }
 
+function onTitlebarDblClick(e: MouseEvent): void {
+  if ((e.target as HTMLElement).closest('.tab, .winctl, .tab-new, .inco')) return;
+  winClick('max');
+}
+
 async function openBookmarkDialog(): Promise<void> {
   await api.action('bookmark.dialog');
 }
@@ -539,18 +544,6 @@ function tabPointerEnd(): void {
   drag = null;
 }
 
-/* ---------------- 缩放热区 ---------------- */
-
-function resizeStart(dir: string, e: PointerEvent): void {
-  if (e.button !== 0) return;
-  e.preventDefault();
-  api.action('win.resizeStart', { dir });
-}
-
-function resizeEnd(): void {
-  api.action('win.resizeEnd');
-}
-
 function onWindowResize(): void {
   syncChrome();
   // 编辑中窗口变了，地址栏宽度跟着重算
@@ -561,8 +554,6 @@ onMounted(() => {
   const offState = api.onState(onState);
   const offCommand = api.onCommand(onCommand);
   window.addEventListener('resize', onWindowResize);
-  window.addEventListener('pointerup', resizeEnd);
-  window.addEventListener('blur', resizeEnd);
   if (window.ResizeObserver && bandRef.value) {
     resizeObserver = new ResizeObserver(() => syncChrome());
     resizeObserver.observe(bandRef.value);
@@ -573,8 +564,6 @@ onMounted(() => {
     offState?.();
     offCommand?.();
     window.removeEventListener('resize', onWindowResize);
-    window.removeEventListener('pointerup', resizeEnd);
-    window.removeEventListener('blur', resizeEnd);
     resizeObserver?.disconnect();
     if (copyTimer) clearInterval(copyTimer);
     if (statHideTimer) clearTimeout(statHideTimer);
@@ -586,7 +575,7 @@ onMounted(() => {
 <template>
   <div ref="frameRef" class="frame" id="frame">
     <div ref="bandRef" class="band" id="band">
-      <div class="titlebar">
+      <div class="titlebar" @dblclick="onTitlebarDblClick">
         <div ref="tabstripRef" class="tabstrip" id="tabstrip">
           <div ref="tabsRef" class="tabs" id="tabs">
             <div
@@ -785,14 +774,7 @@ onMounted(() => {
         </div>
       </div>
     </div>
-
-    <div class="pageframe" id="pageframe"></div>
   </div>
-
-  <div class="rz" data-dir="n" @pointerdown="resizeStart('n', $event)"></div>
-  <div class="rz" data-dir="s" @pointerdown="resizeStart('s', $event)"></div>
-  <div class="rz" data-dir="w" @pointerdown="resizeStart('w', $event)"></div>
-  <div class="rz" data-dir="e" @pointerdown="resizeStart('e', $event)"></div>
 </template>
 
 <style lang="scss" scoped>
@@ -817,16 +799,8 @@ onMounted(() => {
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #fffdf5 0%, #fffaf0 100%);
-  border-radius: var(--r-window);
-  box-shadow:
-    inset 0 0 0 1px rgba(240, 230, 210, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: var(--cream);
   overflow: hidden;
-}
-
-body.maximized .frame {
-  border-radius: 0;
 }
 
 .band {
@@ -1660,63 +1634,6 @@ body.incognito .frame {
   background: var(--surface-alt);
 }
 
-/* ---------- 内容区边框 ---------- */
-.pageframe {
-  position: absolute;
-  top: var(--chrome-h);
-  left: var(--inset);
-  right: var(--inset);
-  bottom: var(--inset);
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 1px rgba(240, 230, 210, 0.85);
-  pointer-events: none;
-  // 内容由原生 WebContentsView 绘制；这里只留边框，任何层级抖动都不能再用底色遮住网页。
-  background: transparent;
-}
-
-/* ---------- 缩放热区 ---------- */
-.rz {
-  position: fixed;
-  z-index: 100;
-  -webkit-app-region: no-drag;
-}
-
-.rz[data-dir='n'] {
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  cursor: ns-resize;
-}
-
-.rz[data-dir='s'] {
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: var(--inset);
-  cursor: ns-resize;
-}
-
-.rz[data-dir='w'] {
-  left: 0;
-  top: var(--chrome-h);
-  bottom: 0;
-  width: var(--inset);
-  cursor: ew-resize;
-}
-
-.rz[data-dir='e'] {
-  right: 0;
-  top: var(--chrome-h);
-  bottom: 0;
-  width: var(--inset);
-  cursor: ew-resize;
-}
-
-body.maximized .rz {
-  display: none;
-}
-
 /* ================= 纵向标签栏 ================= */
 body.vertical .band {
   padding-left: var(--side-w);
@@ -1740,14 +1657,11 @@ body.vertical .tabstrip {
   padding: 44px 8px 10px;
   background: linear-gradient(180deg, rgba(255, 248, 225, 0.92) 0%, rgba(255, 253, 245, 0.96) 100%);
   border-right: 1px solid var(--line);
-  /* 侧栏贴着窗口左边，自己的左上/左下角也要跟着窗口弧一下，否则这边就是直角 */
-  border-radius: var(--r-window) 0 0 var(--r-window);
   overflow: hidden;
 }
 
 body.maximized.vertical .tabstrip {
   padding-top: 6px;
-  border-radius: 0;
 }
 
 body.vertical .tabs {
@@ -1830,16 +1744,8 @@ body.vertical .tabstrip::after {
   flex: 0 0 6px;
 }
 
-body.vertical .pageframe {
-  left: calc(var(--inset) + var(--side-w));
-}
-
 body.vertical .suggest {
   left: calc(46px + var(--side-w));
-}
-
-body.vertical .rz[data-dir='w'] {
-  display: none;
 }
 
 .addr.no-transition {

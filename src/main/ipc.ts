@@ -111,8 +111,6 @@ export const ACTIONS: Record<string, ActionFn> = {
   'win.close': () => windowMod.closeWindow(),
   'win.newWindow': () => windowMod.createMainWindow(),
   'win.newIncognito': () => windowMod.createIncognitoWindow(),
-  'win.resizeStart': (p) => windowMod.beginResize(p && p.dir ? p.dir : 'se'),
-  'win.resizeEnd': () => windowMod.endResize(),
   'win.devtools': () => {
     const w = windowMod.getMainWindow();
     if (w) w.webContents.toggleDevTools();
