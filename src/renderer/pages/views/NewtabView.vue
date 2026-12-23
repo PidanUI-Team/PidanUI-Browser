@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue';
 import MascotEgg from '@/components/MascotEgg.vue';
+import { UiIcon } from '@/icons';
 import { apiGet } from '@/composables/useApi';
 import { letterOf, palette } from '@/composables/format';
 import type { Settings, Theme } from '@shared/types';
@@ -93,7 +94,7 @@ onMounted(async () => {
     <h1>{{ title }}</h1>
 
     <div class="searchbox">
-      <img src="/icon/plain/search" alt="" />
+      <UiIcon icon="lucide:search" :width="20" :height="20" />
       <input
         ref="qInput"
         v-model="q"
@@ -169,7 +170,8 @@ onMounted(async () => {
     border-color: var(--primary-deep);
   }
 
-  img {
+  img,
+  svg {
     width: 16px;
     height: 16px;
     opacity: 0.45;

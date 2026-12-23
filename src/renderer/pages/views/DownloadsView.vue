@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { fmtSize } from '@/composables/format';
 import type { DownloadRecord } from '@shared/types';
@@ -64,7 +65,7 @@ onUnmounted(() => {
     <div v-if="!items.length" class="card"><div class="empty">还没有下载过东西</div></div>
     <div v-else class="card">
       <div v-for="d in items" :key="d.id" class="item">
-        <div class="ico"><img src="/icon/download" alt="" /></div>
+        <div class="ico"><UiIcon icon="lucide:download" :width="14" :height="14" /></div>
         <div class="grow">
           <div class="name">{{ d.filename }}</div>
           <div class="meta">

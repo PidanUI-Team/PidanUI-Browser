@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { ref } from 'vue';
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 
 const props = defineProps<{ modelValue: string }>();
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
@@ -21,7 +22,10 @@ const SWATCHES = [
 
 const open = ref(false);
 const hex = ref(props.modelValue.toUpperCase());
-const wrapRef = ref<HTMLElement | null>(null);
+
+function syncHex(): void {
+  hex.value = props.modelValue.toUpperCase();
+}
 
 function pick(c: string): void {
   hex.value = c.toUpperCase();
@@ -33,53 +37,97 @@ function applyHex(): void {
   const v = hex.value.trim();
   if (/^#[0-9a-f]{6}$/i.test(v)) pick(v);
 }
-
-function onDoc(e: MouseEvent): void {
-  if (open.value && wrapRef.value && !wrapRef.value.contains(e.target as Node)) open.value = false;
-}
-
-function toggle(): void {
-  hex.value = props.modelValue.toUpperCase();
-  open.value = !open.value;
-}
-
-onMounted(() => document.addEventListener('mousedown', onDoc, true));
-onBeforeUnmount(() => document.removeEventListener('mousedown', onDoc, true));
 </script>
 
 <template>
-  <span ref="wrapRef" class="color-picker">
-    <button type="button" class="ucolor" @click="toggle">
+  <PopoverRoot v-model:open="open">
+    <PopoverTrigger class="ucolor" @click="syncHex">
       <span class="ucolor-swatch" :style="{ background: modelValue }"></span>
       <span class="ucolor-hex">{{ modelValue.toUpperCase() }}</span>
-    </button>
-    <div v-if="open" class="umenu upop">
-      <div class="ugrid">
-        <button
-          v-for="c in SWATCHES"
-          :key="c"
-          type="button"
-          class="uswatch"
-          :style="{ background: c }"
-          @click="pick(c)"
-        ></button>
-      </div>
-      <div class="uhexrow">
-        <input v-model="hex" class="field" maxlength="7" @keydown.enter.prevent="applyHex" />
-        <button type="button" class="btn sm primary" @click="applyHex">用这个</button>
-      </div>
-    </div>
-  </span>
+    </PopoverTrigger>
+    <PopoverPortal>
+      <PopoverContent class="rk-layer rk-popover-content" align="end" :side-offset="6">
+        <div class="ugrid">
+          <button
+            v-for="c in SWATCHES"
+            :key="c"
+            type="button"
+            class="uswatch"
+            :style="{ background: c }"
+            @click="pick(c)"
+          ></button>
+        </div>
+        <div class="uhexrow">
+          <input v-model="hex" class="field" maxlength="7" @keydown.enter.prevent="applyHex" />
+          <button type="button" class="btn sm primary" @click="applyHex">用这个</button>
+        </div>
+      </PopoverContent>
+    </PopoverPortal>
+  </PopoverRoot>
 </template>
 
 <style lang="scss" scoped>
-@use '../styles/page' as page;
+.ucolor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 140ms ease;
 
-@include page.shared;
-@include page.color-picker;
+  &:hover {
+    border-color: var(--primary);
+  }
+}
 
-.color-picker {
-  position: relative;
-  display: inline-block;
+.ucolor-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(74, 63, 53, 0.12);
+}
+
+.ucolor-hex {
+  color: var(--text-dim);
+  font-family: 'Consolas', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+}
+
+.ugrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding: 2px 2px 8px;
+}
+
+.uswatch {
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(74, 63, 53, 0.1);
+  border-radius: 9px;
+  aspect-ratio: 1;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+
+  &:hover {
+    border-color: var(--primary-deep);
+  }
+}
+
+.uhexrow {
+  display: flex;
+  gap: 6px;
+  padding: 2px;
+
+  .field {
+    flex: 1;
+    min-width: 0;
+    font-family: 'Consolas', monospace;
+  }
 }
 </style>

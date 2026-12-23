@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
+import { UiIcon } from '@/icons';
 
 const api = window.pidan;
 const q = new URLSearchParams(location.search);
@@ -50,11 +52,6 @@ function openNewFolder(): void {
   nextTick(() => newInput.value?.focus());
 }
 
-function onFolderBtn(e: MouseEvent): void {
-  e.stopPropagation();
-  folderOpen.value = !folderOpen.value;
-}
-
 function close(): void {
   api.action('dialog.close');
 }
@@ -81,19 +78,13 @@ function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Enter') save();
 }
 
-function onDocClick(): void {
-  folderOpen.value = false;
-}
-
 onMounted(() => {
   document.addEventListener('keydown', onKeydown);
-  document.addEventListener('click', onDocClick);
   nameEl.value?.focus();
   nameEl.value?.select();
 });
 onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown);
-  document.removeEventListener('click', onDocClick);
 });
 </script>
 
@@ -107,21 +98,31 @@ onUnmounted(() => {
     <div class="row">
       <span>文件夹</span>
       <div class="folder">
-        <button class="folder-btn" :aria-expanded="folderOpen" type="button" @click="onFolderBtn">
-          <span>{{ folderText }}</span><span class="chev">▼</span>
-        </button>
-        <div v-if="folderOpen" class="folder-list" @click.stop>
-          <div
-            v-for="f in folders"
-            :key="f"
-            class="folder-item"
-            :class="{ on: f === folder }"
-            @click="selectFolder(f)"
-          >
-            {{ f }}
-          </div>
-          <div class="folder-item new" @click="openNewFolder">＋ 新建文件夹</div>
-        </div>
+        <PopoverRoot v-model:open="folderOpen">
+          <PopoverTrigger class="folder-btn" type="button">
+            <span>{{ folderText }}</span>
+            <UiIcon class="chev" icon="lucide:chevron-down" :width="14" :height="14" />
+          </PopoverTrigger>
+          <PopoverPortal>
+            <PopoverContent class="rk-layer folder-pop" align="start" :side-offset="4" @click.stop>
+              <button
+                v-for="f in folders"
+                :key="f"
+                type="button"
+                class="folder-item"
+                :class="{ on: f === folder }"
+                @click="selectFolder(f)"
+              >
+                <UiIcon icon="lucide:folder" :width="14" :height="14" />
+                {{ f }}
+              </button>
+              <button type="button" class="folder-item new" @click="openNewFolder">
+                <UiIcon icon="lucide:folder-plus" :width="14" :height="14" />
+                新建文件夹
+              </button>
+            </PopoverContent>
+          </PopoverPortal>
+        </PopoverRoot>
       </div>
     </div>
     <div v-if="newFolderOpen" class="row newfolder">
@@ -262,7 +263,6 @@ onUnmounted(() => {
 
 .folder-btn .chev {
   margin-left: auto;
-  font-size: 10px;
   color: #b9ae9f;
   transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -271,21 +271,12 @@ onUnmounted(() => {
   transform: rotate(180deg);
 }
 
-.folder-list {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 36px;
-  padding: 5px;
-  background: var(--surface);
-  border: 1px solid rgba(240, 230, 210, 0.95);
-  border-radius: 12px;
-  box-shadow: 0 10px 24px rgba(120, 100, 60, 0.16);
-  z-index: 5;
+.folder-pop {
+  width: var(--reka-popover-trigger-width);
   max-height: 148px;
   overflow: auto;
-  transform-origin: 50% 0;
-  animation: drop 150ms cubic-bezier(0.22, 1.4, 0.4, 1) both;
+  padding: 5px;
+  border-radius: 12px;
 }
 
 @keyframes drop {
@@ -300,13 +291,19 @@ onUnmounted(() => {
 }
 
 .folder-item {
+  width: 100%;
   height: 28px;
   padding: 0 9px;
   display: flex;
   align-items: center;
   gap: 6px;
+  border: 0;
   border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
   font-size: 12.5px;
+  text-align: left;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;

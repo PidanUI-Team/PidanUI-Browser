@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { fmtDay, fmtTime } from '@/composables/format';
 import type { HistoryItem } from '@shared/types';
@@ -80,7 +81,7 @@ onMounted(load);
       <div class="day">{{ g.day }}</div>
       <div class="card">
         <div v-for="it in g.items" :key="it.id" class="item" @click="location.href = it.url">
-          <div class="ico"><img src="/icon/history" alt="" /></div>
+          <div class="ico"><UiIcon icon="lucide:history" :width="14" :height="14" /></div>
           <div class="grow">
             <div class="name">{{ it.title || it.url }}</div>
             <div class="meta">{{ it.url }}</div>

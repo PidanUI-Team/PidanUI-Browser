@@ -1,9 +1,21 @@
 <script setup lang="ts">
 import { onMounted, ref, watchEffect } from 'vue';
 import ColorPicker from '@/components/ColorPicker.vue';
+import UiSelect from '@/components/UiSelect.vue';
+import UiSlider from '@/components/UiSlider.vue';
+import UiSwitch from '@/components/UiSwitch.vue';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { shade } from '@/composables/format';
 import type { Theme } from '@shared/types';
+
+const TAB_OPTIONS = [
+  { label: '纵向（侧栏）', value: 'vertical' },
+  { label: '横向（顶部）', value: 'horizontal' },
+];
+const ICON_OPTIONS = [
+  { label: '彩色', value: 'color' },
+  { label: '无色', value: 'mono' },
+];
 
 const PRESETS = [
   '#FFE168',
@@ -156,22 +168,19 @@ onMounted(async () => {
             <div class="name">标签栏方向</div>
             <div class="meta">纵向是左侧一整条侧栏，能塞下很多标签</div>
           </div>
-          <select v-model="draft.layout.tabs" class="field">
-            <option value="vertical">纵向（侧栏）</option>
-            <option value="horizontal">横向（顶部）</option>
-          </select>
+          <UiSelect v-model="draft.layout.tabs" :options="TAB_OPTIONS" />
         </div>
         <div v-show="draft.layout.tabs === 'vertical'" class="row">
           <div class="grow">
             <div class="name">侧栏宽度</div>
             <div class="meta">{{ draft.layout.sidebarWidth || 216 }}px</div>
           </div>
-          <input
-            v-model.number="draft.layout.sidebarWidth"
-            type="range"
-            min="150"
-            max="320"
-            step="2"
+          <UiSlider
+            :model-value="draft.layout.sidebarWidth || 216"
+            :min="150"
+            :max="320"
+            :step="2"
+            @update:model-value="(v) => (draft.layout.sidebarWidth = v)"
           />
         </div>
         <div class="row">
@@ -179,13 +188,12 @@ onMounted(async () => {
             <div class="name">窗口圆角</div>
             <div class="meta">{{ draft.radius.window }}px</div>
           </div>
-          <input
-            :value="draft.radius.window"
-            type="range"
-            min="0"
-            max="28"
-            step="1"
-            @input="setWinRadius(Number(($event.target as HTMLInputElement).value))"
+          <UiSlider
+            :model-value="draft.radius.window"
+            :min="0"
+            :max="28"
+            :step="1"
+            @update:model-value="setWinRadius"
           />
         </div>
         <div class="row">
@@ -193,7 +201,13 @@ onMounted(async () => {
             <div class="name">内容区留边</div>
             <div class="meta">{{ draft.window.inset }}px</div>
           </div>
-          <input v-model.number="draft.window.inset" type="range" min="0" max="16" step="1" />
+          <UiSlider
+            :model-value="draft.window.inset"
+            :min="0"
+            :max="16"
+            :step="1"
+            @update:model-value="(v) => (draft.window.inset = v)"
+          />
         </div>
       </div>
     </div>
@@ -206,17 +220,14 @@ onMounted(async () => {
             <div class="name">图标风格</div>
             <div class="meta">彩色用 1- 那套，无色用 0- 那套</div>
           </div>
-          <select v-model="draft.icon.prefer" class="field">
-            <option value="color">彩色</option>
-            <option value="mono">无色</option>
-          </select>
+          <UiSelect v-model="draft.icon.prefer" :options="ICON_OPTIONS" />
         </div>
         <div class="row">
           <div class="grow">
             <div class="name">蛋仔动效</div>
             <div class="meta">标签加载呼吸、蛋仔弹跳、按钮回弹</div>
           </div>
-          <button class="switch" :class="{ on: motionOn }" @click="motionOn = !motionOn"></button>
+          <UiSwitch v-model="motionOn" />
         </div>
         <div class="row mascot-row">
           <div class="name">主页蛋仔</div>

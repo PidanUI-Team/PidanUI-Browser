@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import type { Bookmark } from '@shared/types';
 
@@ -38,7 +39,7 @@ onMounted(load);
     </div>
     <div v-else class="card">
       <div v-for="b in items" :key="b.id" class="item" @click="open(b.url)">
-        <div class="ico"><img src="/icon/bookmark" alt="" /></div>
+        <div class="ico"><UiIcon icon="lucide:bookmark" :width="14" :height="14" /></div>
         <div class="grow">
           <div class="name">{{ b.title || b.url }}</div>
           <div class="meta">{{ b.url }}</div>

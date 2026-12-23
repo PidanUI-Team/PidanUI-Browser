@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, reactive, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import type { ExtensionInfo } from '@shared/types';
 
@@ -147,7 +148,7 @@ onUnmounted(() => {
     <div v-if="!items.length" class="card"><div class="empty">还没有装扩展</div></div>
     <div v-else class="card">
       <div v-for="e in items" :key="e.id" class="item">
-        <div class="ico"><img src="/icon/extension" alt="" /></div>
+        <div class="ico"><UiIcon icon="lucide:puzzle" :width="14" :height="14" /></div>
         <div class="grow">
           <div class="name">{{ e.name }}</div>
           <div class="meta">v{{ e.version }} · {{ e.id }}</div>
@@ -177,7 +178,22 @@ onUnmounted(() => {
           <button class="btn" @click="installId">安装</button>
         </div>
         <div class="drop" :class="{ over: dropOver }">把 .crx / .zip 拖到这里安装</div>
-        <div class="status" :class="statusKind">{{ statusText }}</div>
+        <div class="status" :class="statusKind">
+          <UiIcon
+            v-if="statusText"
+            :icon="
+              statusKind === 'ok'
+                ? 'lucide:circle-check'
+                : statusKind === 'err'
+                  ? 'lucide:circle-alert'
+                  : 'lucide:loader-circle'
+            "
+            :width="14"
+            :height="14"
+            :class="{ spin: !statusKind }"
+          />
+          <span v-if="statusText">{{ statusText }}</span>
+        </div>
       </div>
     </div>
 
@@ -282,11 +298,30 @@ onUnmounted(() => {
   color: #6a6a78;
 }
 .status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0 16px 14px;
   font-size: 13px;
   color: #6a6a78;
   min-height: 18px;
   white-space: pre-wrap;
+
+  .spin {
+    animation: spin 900ms linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status .spin {
+    animation: none;
+  }
 }
 .status.err {
   color: #d9534f;

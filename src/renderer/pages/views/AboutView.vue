@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { fmtDate, mb } from '@/composables/format';
 import type { AboutInfo, UpdateCheckResult, UpdateProgress } from '@shared/types';
@@ -14,6 +15,17 @@ const checkText = ref('检查更新');
 const checkAct = ref('');
 const checking = ref(false);
 let polling: ReturnType<typeof setInterval> | null = null;
+
+const upIcon = computed(() => {
+  if (checking.value) return 'lucide:loader-circle';
+  if (upName.value.startsWith('检查失败') || upName.value.startsWith('下载失败')) {
+    return 'lucide:circle-alert';
+  }
+  if (upName.value.startsWith('已经是最新版') || upName.value.startsWith('下载完成')) {
+    return 'lucide:circle-check';
+  }
+  return 'lucide:info';
+});
 
 function stopPolling(): void {
   if (polling) clearInterval(polling);
@@ -180,7 +192,10 @@ onUnmounted(stopPolling);
       <div class="card">
         <div class="row">
           <div class="grow">
-            <div class="name">{{ upName }}</div>
+            <div class="name up-name">
+              <UiIcon :icon="upIcon" :width="14" :height="14" :class="{ spin: checking }" />
+              {{ upName }}
+            </div>
             <div class="meta">{{ upMeta }}</div>
             <div v-if="upBarVisible" class="bar up-bar">
               <i :style="{ width: upFill + '%' }"></i>
@@ -259,6 +274,25 @@ onUnmounted(stopPolling);
 }
 .note-spaced {
   margin-top: 12px;
+}
+.up-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .spin {
+    animation: spin 900ms linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .up-name .spin {
+    animation: none;
+  }
 }
 .break-all {
   word-break: break-all;

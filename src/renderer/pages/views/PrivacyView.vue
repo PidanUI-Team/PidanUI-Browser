@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import UiCheckbox from '@/components/UiCheckbox.vue';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { confirmDialog } from '@/composables/useDialog';
 import { fmtDay, fmtSize, fmtTime, letterOf } from '@/composables/format';
@@ -131,25 +132,25 @@ onMounted(load);
       <h2>清除浏览数据</h2>
       <div class="card">
         <label class="checkrow">
-          <input v-model="checks.cache" type="checkbox" />
+          <UiCheckbox v-model="checks.cache" />
           <span class="grow">缓存的图片和文件</span
           ><span class="tag">{{ fmtSize(stats.cache) }}</span>
         </label>
         <label class="checkrow">
-          <input v-model="checks.cookies" type="checkbox" />
+          <UiCheckbox v-model="checks.cookies" />
           <span class="grow">Cookie 与登录状态</span
           ><span class="tag no">会让所有网站退出登录</span>
         </label>
         <label class="checkrow">
-          <input v-model="checks.storage" type="checkbox" />
+          <UiCheckbox v-model="checks.storage" />
           <span class="grow">网站本地数据</span><span class="tag">localStorage / IndexedDB</span>
         </label>
         <label class="checkrow">
-          <input v-model="checks.history" type="checkbox" />
+          <UiCheckbox v-model="checks.history" />
           <span class="grow">浏览历史</span><span class="tag">书签不受影响</span>
         </label>
         <label class="checkrow">
-          <input v-model="checks.downloads" type="checkbox" />
+          <UiCheckbox v-model="checks.downloads" />
           <span class="grow">下载记录</span><span class="tag">已下载的文件不删</span>
         </label>
       </div>

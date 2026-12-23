@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import { kebab } from '@/composables/format';
 import type {
   StateSnapshot,
@@ -73,15 +74,10 @@ const bookmarks = computed(() => state.value?.bookmarks || []);
 const extensions = computed(() => state.value?.extensions || []);
 const suggestOpen = computed(() => suggestItems.value.length > 0);
 
-const secIcon = computed(() => {
-  const url = activeTab.value?.url || '';
-  if (!url) return '/icon/plain/globe';
-  if (url.startsWith('pidan://')) return '/icon/logo';
-  if (url.startsWith('https://')) return '/icon/plain/lock';
-  return '/icon/plain/globe';
-});
-const starIcon = computed(() => (state.value?.bookmarked ? '/icon/star-filled' : '/icon/star'));
-const reloadIcon = computed(() => (loading.value ? '/icon/stop' : '/icon/reload'));
+const secIcon = computed(() =>
+  (activeTab.value?.url || '').startsWith('https://') ? 'lucide:lock' : 'lucide:globe',
+);
+const reloadIcon = computed(() => (loading.value ? 'lucide:x' : 'lucide:rotate-cw'));
 
 /* ---------------- 主题 ---------------- */
 
@@ -599,18 +595,20 @@ onMounted(() => {
             >
               <img class="tab-fav" :src="t.favicon || '/icon/logo'" alt="" />
               <span class="tab-title">{{ t.title || '新标签页' }}</span>
-              <button class="tab-close" title="关闭"><img src="/icon/close" alt="" /></button>
+              <button class="tab-close" title="关闭">
+                <UiIcon icon="lucide:x" :width="11" :height="11" />
+              </button>
             </div>
           </div>
           <div v-if="state?.incognito" class="inco">无痕</div>
           <button class="tab-new" title="新建标签页 Ctrl+T" @click="api.action('tab.create', {})">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.4v9.2M3.4 8h9.2" /></svg>
+            <UiIcon icon="lucide:plus" :width="15" :height="15" />
           </button>
           <div class="drag-fill"></div>
         </div>
         <div class="winctl">
           <button class="wchip" data-win="min" title="最小化" @click="winClick('min')">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4h8" /></svg>
+            <UiIcon icon="lucide:minus" :width="15" :height="15" />
           </button>
           <button
             class="wchip"
@@ -618,20 +616,14 @@ onMounted(() => {
             :title="state?.maximized ? '还原' : '最大化'"
             @click="winClick('max')"
           >
-            <svg v-if="state?.maximized" viewBox="0 0 16 16" aria-hidden="true">
-              <rect x="3.3" y="5.7" width="6.6" height="6.6" rx="1.7" />
-              <path
-                d="M6.5 5.7V4.6a1.4 1.4 0 0 1 1.4-1.4h3.6a1.4 1.4 0 0 1 1.4 1.4v3.6a1.4 1.4 0 0 1-1.4 1.4H10.4"
-              />
-            </svg>
-            <svg v-else viewBox="0 0 16 16" aria-hidden="true">
-              <rect x="4.3" y="4.3" width="7.4" height="7.4" rx="1.8" />
-            </svg>
+            <UiIcon
+              :icon="state?.maximized ? 'lucide:copy' : 'lucide:square'"
+              :width="15"
+              :height="15"
+            />
           </button>
           <button class="wchip wclose" data-win="close" title="关闭" @click="winClick('close')">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4.6 4.6l6.8 6.8M11.4 4.6l-6.8 6.8" />
-            </svg>
+            <UiIcon icon="lucide:x" :width="14" :height="14" />
           </button>
         </div>
       </div>
@@ -639,7 +631,7 @@ onMounted(() => {
       <div class="toolbar">
         <div class="navbtns">
           <button class="ibtn chip" data-nav="back" title="后退 Alt+←" @click="navClick('back')">
-            <img src="/icon/back" alt="" />
+            <UiIcon icon="lucide:arrow-left" :width="19" :height="19" />
           </button>
           <button
             class="ibtn chip"
@@ -648,7 +640,7 @@ onMounted(() => {
             :disabled="!activeTab?.canGoForward"
             @click="navClick('forward')"
           >
-            <img src="/icon/forward" alt="" />
+            <UiIcon icon="lucide:arrow-right" :width="19" :height="19" />
           </button>
           <button
             class="ibtn chip"
@@ -656,10 +648,10 @@ onMounted(() => {
             title="刷新 Ctrl+R"
             @click="navClick('reload')"
           >
-            <img :src="reloadIcon" alt="" />
+            <UiIcon :icon="reloadIcon" :width="19" :height="19" />
           </button>
           <button class="ibtn chip" data-nav="home" title="主页 Alt+Home" @click="navClick('home')">
-            <img src="/icon/home" alt="" />
+            <UiIcon icon="lucide:house" :width="19" :height="19" />
           </button>
         </div>
 
@@ -670,7 +662,8 @@ onMounted(() => {
           :style="{ width: addrWidth + 'px' }"
           @click="addrInputRef?.focus()"
         >
-          <img class="sec" :src="secIcon" alt="" />
+          <img v-if="activeTab?.url.startsWith('pidan://')" class="sec" src="/icon/logo" alt="" />
+          <UiIcon v-else class="sec" :icon="secIcon" :width="14" :height="14" />
           <input
             ref="addrInputRef"
             id="addr"
@@ -692,7 +685,7 @@ onMounted(() => {
             title="收藏 Ctrl+D"
             @click.stop="openBookmarkDialog"
           >
-            <img :src="starIcon" alt="" />
+            <UiIcon icon="lucide:star" :width="15" :height="15" />
           </button>
         </div>
 
@@ -704,11 +697,12 @@ onMounted(() => {
             :title="x.title || x.name"
             @click="onExtClick(x, $event)"
           >
-            <img :src="x.icon || '/icon/plain/extension'" alt="" />
+            <img v-if="x.icon" :src="x.icon" alt="" />
+            <UiIcon v-else icon="lucide:puzzle" :width="17" :height="17" />
           </button>
         </div>
         <button ref="menuBtnRef" class="ibtn chip" id="menuBtn" title="菜单" @click="openAppMenu">
-          <img src="/icon/menu" alt="" />
+          <UiIcon icon="lucide:menu" :width="19" :height="19" />
         </button>
         <div class="progress" :class="{ on: loading }" id="progress"></div>
       </div>
@@ -724,13 +718,13 @@ onMounted(() => {
         />
         <span class="findcount" id="findCount">{{ findCount }}</span>
         <button class="ibtn small" title="上一个" @click="findStep(false)">
-          <img src="/icon/plain/back" alt="" />
+          <UiIcon icon="lucide:chevron-up" :width="12" :height="12" />
         </button>
         <button class="ibtn small" title="下一个" @click="findStep(true)">
-          <img src="/icon/plain/forward" alt="" />
+          <UiIcon icon="lucide:chevron-down" :width="12" :height="12" />
         </button>
         <button class="ibtn small" title="关闭 Esc" @click="closeFind">
-          <img src="/icon/plain/close" alt="" />
+          <UiIcon icon="lucide:x" :width="12" :height="12" />
         </button>
       </div>
 
@@ -743,7 +737,8 @@ onMounted(() => {
             :title="b.url"
             @click="api.action('nav.go', { input: b.url })"
           >
-            <img :src="b.favicon || '/icon/plain/bookmark'" alt="" />
+            <img v-if="b.favicon" :src="b.favicon" alt="" />
+            <UiIcon v-else icon="lucide:bookmark" :width="13" :height="13" />
             <span>{{ b.title || b.url }}</span>
           </div>
         </template>
@@ -759,15 +754,16 @@ onMounted(() => {
           @mousedown.prevent="chooseSuggest(item)"
           @mouseenter="suggestIndex = i"
         >
-          <img
-            :src="
+          <UiIcon
+            :icon="
               item.kind === 'search'
-                ? '/icon/plain/search'
+                ? 'lucide:search'
                 : item.kind === 'history'
-                  ? '/icon/plain/history'
-                  : '/icon/plain/globe'
+                  ? 'lucide:history'
+                  : 'lucide:globe'
             "
-            alt=""
+            :width="14"
+            :height="14"
           />
           <span class="t">{{ item.title || '' }}</span>
           <span class="s">{{ item.sub || '' }}</span>
@@ -992,14 +988,9 @@ body.maximized .tabstrip {
   opacity: 1;
 }
 
-.tab-close img {
+.tab-close svg {
   width: 11px;
   height: 11px;
-}
-
-/* 关标签用彩色红圆片，和图标包统一 */
-.tab-close img {
-  filter: drop-shadow(0 1px 2px rgba(74, 63, 53, 0.18));
 }
 
 .tab-new {
@@ -1020,23 +1011,14 @@ body.maximized .tabstrip {
   background: var(--primary);
 }
 
-.tab-new img,
 .tab-new svg {
   width: 15px;
   height: 15px;
-  opacity: 0.75;
-}
-
-.tab-new svg {
-  fill: none;
-  stroke: #6b5f52;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  opacity: 1;
+  color: #6b5f52;
 }
 
 .tab-new:hover svg {
-  stroke: var(--text);
+  color: var(--text);
 }
 
 /* 纵向侧栏里的新建按钮做成奶白圆片，别在浅底上糊成一片 */
@@ -1102,7 +1084,8 @@ body.incognito .frame {
   background: rgba(74, 63, 53, 0.08);
 }
 
-.ebtn img {
+.ebtn img,
+.ebtn svg {
   width: 17px;
   height: 17px;
   object-fit: contain;
@@ -1182,28 +1165,29 @@ body.incognito .frame {
   pointer-events: none;
 }
 
-.ibtn img {
+.ibtn img,
+.ibtn svg {
   width: 19px;
   height: 19px;
   opacity: 0.82;
 }
 
-/* 圆形按钮式图标（3D 蛋仔风）单独给大一号，别再叠自己的底 */
+/* 圆形按钮式图标统一用 Lucide 线稿，不再叠阴影 */
 .ibtn.chip {
   width: 34px;
   height: 34px;
   border-radius: 50%;
+  color: var(--text);
 }
 
 .ibtn.chip:hover {
   background: rgba(74, 63, 53, 0.06);
 }
 
-.ibtn.chip img {
-  width: 28px;
-  height: 28px;
-  opacity: 1;
-  filter: drop-shadow(0 2px 4px rgba(74, 63, 53, 0.18));
+.ibtn.chip svg {
+  width: 19px;
+  height: 19px;
+  opacity: 0.9;
 }
 
 /* 标签栏里的加号：小一号 chip */
@@ -1216,7 +1200,8 @@ body.incognito .frame {
 }
 
 .tab-new.chip.sm img,
-.ibtn.chip.sm img {
+.ibtn.chip.sm img,
+.ibtn.chip.sm svg {
   width: 22px;
   height: 22px;
   opacity: 1;
@@ -1226,7 +1211,7 @@ body.incognito .frame {
   background: rgba(74, 63, 53, 0.06);
 }
 
-/* 窗口控件：矢量线稿（图标包里的 0- 系是白玻璃底，奶油底上看不见，故这里统一画线） */
+/* 窗口控件：统一 Lucide 线稿，跟随按钮文字色 */
 .winctl button.wchip {
   width: 34px;
   height: 34px;
@@ -1246,11 +1231,6 @@ body.incognito .frame {
 .winctl button.wchip svg {
   width: 15px;
   height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .winctl button.wchip.wclose:hover {
@@ -1261,7 +1241,6 @@ body.incognito .frame {
 .winctl button.wchip.wclose svg {
   width: 14px;
   height: 14px;
-  stroke-width: 1.7;
 }
 
 .ibtn.small {
@@ -1270,7 +1249,8 @@ body.incognito .frame {
   border-radius: 8px;
 }
 
-.ibtn.small img {
+.ibtn.small img,
+.ibtn.small svg {
   width: 12px;
   height: 12px;
 }
@@ -1323,6 +1303,7 @@ body.incognito .frame {
   height: 14px;
   flex: 0 0 14px;
   opacity: 0.55;
+  color: var(--text-dim);
 }
 
 /* 收藏键放进地址框里，右侧贴着输入框边缘 */
@@ -1341,7 +1322,7 @@ body.incognito .frame {
   transition: background 140ms ease;
 }
 
-.star-in img {
+.star-in svg {
   width: 15px;
   height: 15px;
   opacity: 0.62;
@@ -1352,9 +1333,13 @@ body.incognito .frame {
   background: rgba(245, 180, 24, 0.16);
 }
 
-.star-in:hover img,
-.star-in.on img {
+.star-in:hover svg,
+.star-in.on svg {
   opacity: 1;
+}
+
+.star-in.on svg {
+  fill: var(--primary-deep);
 }
 
 #addr {
@@ -1518,7 +1503,8 @@ body.incognito .frame {
   border-color: var(--primary);
 }
 
-.bm img {
+.bm img,
+.bm svg {
   width: 13px;
   height: 13px;
   border-radius: 3px;
@@ -1570,7 +1556,8 @@ body.incognito .frame {
   cursor: pointer;
 }
 
-.sg img {
+.sg img,
+.sg svg {
   width: 14px;
   height: 14px;
   opacity: 0.5;

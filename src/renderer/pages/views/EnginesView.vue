@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
+import UiSelect from '@/components/UiSelect.vue';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { alertDialog, promptDialog } from '@/composables/useDialog';
 import { letterOf } from '@/composables/format';
@@ -21,6 +22,7 @@ const saved = ref(false);
 
 const ids = computed(() => Object.keys(engines));
 const nameOf = (id: string) => CN[id] || id;
+const engineOptions = computed(() => ids.value.map((id) => ({ label: nameOf(id), value: id })));
 
 async function setDefault(id: string): Promise<void> {
   current.value = id;
@@ -102,9 +104,7 @@ onMounted(async () => {
             <div class="name">地址栏搜索使用</div>
             <div class="meta">也可以点下面列表里的「设为默认」</div>
           </div>
-          <select v-model="current" class="field">
-            <option v-for="id in ids" :key="id" :value="id">{{ nameOf(id) }}</option>
-          </select>
+          <UiSelect v-model="current" :options="engineOptions" />
         </div>
       </div>
     </div>

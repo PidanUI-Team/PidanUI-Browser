@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import { apiGet, apiPost } from '@/composables/useApi';
 import { alertDialog, confirmDialog, promptDialog } from '@/composables/useDialog';
 import { letterOf } from '@/composables/format';
@@ -202,7 +203,9 @@ onMounted(boot);
       <h2>已上锁</h2>
       <div class="card">
         <div class="lockpad">
-          <div class="big"><img class="lock-icon" src="/icon/lock" alt="" /></div>
+          <div class="big">
+            <UiIcon class="lock-icon" icon="lucide:lock" :width="34" :height="34" />
+          </div>
           <div class="grow">
             <div class="name">输入主密码解锁</div>
             <div class="meta">{{ unlockMeta }}</div>

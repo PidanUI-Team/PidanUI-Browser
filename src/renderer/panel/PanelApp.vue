@@ -1,6 +1,34 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { UiIcon } from '@/icons';
 import type { MenuItem } from '@shared/types';
+
+// 主进程菜单项仍用 /icon/<用途> 传图标名，这里映射到 Lucide 线性图标。
+const MENU_ICONS: Record<string, string> = {
+  '/icon/reload': 'lucide:rotate-cw',
+  '/icon/copy': 'lucide:copy',
+  '/icon/close': 'lucide:x',
+  '/icon/external': 'lucide:external-link',
+  '/icon/download': 'lucide:download',
+  '/icon/globe': 'lucide:globe',
+  '/icon/search': 'lucide:search',
+  '/icon/print': 'lucide:printer',
+  '/icon/terminal': 'lucide:terminal',
+  '/icon/newtab': 'lucide:plus',
+  '/icon/private': 'lucide:eye-off',
+  '/icon/history': 'lucide:history',
+  '/icon/star': 'lucide:star',
+  '/icon/extension': 'lucide:puzzle',
+  '/icon/lock': 'lucide:lock',
+  '/icon/clean': 'lucide:sparkles',
+  '/icon/settings': 'lucide:settings',
+  '/icon/palette': 'lucide:palette',
+  '/icon/keyboard': 'lucide:keyboard',
+};
+
+function menuIcon(src?: string | null): string | undefined {
+  return src ? MENU_ICONS[src] : undefined;
+}
 
 const boxRef = ref<HTMLElement | null>(null);
 const items = ref<MenuItem[]>([]);
@@ -93,8 +121,16 @@ onUnmounted(() => {
         @click="pick(i)"
       >
         <div class="mslot">
-          <img v-if="it.icon" :src="it.icon" alt="" />
-          <span v-else-if="it.checked" class="mcheck">✓</span>
+          <UiIcon
+            v-if="menuIcon(it.icon)"
+            :icon="menuIcon(it.icon) || ''"
+            :width="15"
+            :height="15"
+          />
+          <img v-else-if="it.icon" :src="it.icon" alt="" />
+          <span v-else-if="it.checked" class="mcheck">
+            <UiIcon icon="lucide:check" :width="14" :height="14" />
+          </span>
         </div>
         <div class="mlabel">{{ it.label || '' }}</div>
         <div v-if="it.accel" class="maccel">{{ it.accel }}</div>
@@ -166,7 +202,8 @@ onUnmounted(() => {
   opacity: 0.72;
 }
 
-.mslot img {
+.mslot img,
+.mslot svg {
   width: 15px;
   height: 15px;
   object-fit: contain;
