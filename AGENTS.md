@@ -35,8 +35,9 @@ pnpm icons:lucide   # 按 tools/lucide-icons.json 从 @iconify-json/lucide 抽�
   - 开发期（存在 `ELECTRON_RENDERER_URL`）：`/api/*`、`/icon/*`、`/exticon/*`、`/asset/*` 自己处理，其余代理到 Vite；`pidan://app/shell/index.html`、`pidan://app/panel/index.html`、`pidan://<page>/` 分别映射到 Vite 的 `shell/index.html`、`panel/index.html`、`pages/<page>.html`。
   - 生产期：从 `out/renderer` 读文件；`/assets/*` 是 Vite 产物；内部页 `pidan://<page>/` → `out/renderer/pages/<page>.html`；`pidan://app/...` → 对应目录。HTML 响应带 CSP（生产严格、开发放宽到 Vite HMR）。
 - `src/main/window.ts`：多窗口记录、内容区布局（`chromeHeight` / `sideWidth` 由外壳上报）、系统窗口外框与状态快照 `ui:state`。
-- `src/main/tabs.ts`：`TabManager`，`WebContentsView` 标签、导航历史、错误页、休眠 / 唤醒（`PIDAN_SLEEP_MIN` 可调试）。
-- `src/main/ipc.ts`：`ui:action` 的动作表（标签、导航、窗口、查找、缩放、书签、菜单、建议、扩展弹窗等）。
+- `src/main/tabs.ts`：`TabManager`，`WebContentsView` 标签、导航历史、错误页、休眠 / 唤醒（`PIDAN_SLEEP_MIN` 可调试）。`viewSourceUrl` 给 http/https/file 网页生成 `view-source:` 地址（内部页与源码页自身返回 null）；`looksLikeUrl` / `toUrl` 放行 `view-source:`，地址栏可直接输入源码链接。
+- `src/main/ipc.ts`：`ui:action` 的动作表（标签、导航、窗口、查找、缩放、书签、菜单、建议、扩展弹窗、查看源代码等）。
+- `src/main/panel.ts` + `src/renderer/panel/PanelApp.vue`：自绘菜单面板。打开时先给隐藏窗口发 `panel:items`（携带 `theme` 与打开序号 `seq`），等渲染层画完并通过 `panel:rendered` 回传实测 `offsetHeight` 后，主进程才一次性 `setBounds` + `show`，不要再先按估算高度显示、显示后再 `resize`（会先空一帧再跳高度，看起来像闪两下）。`ROW_H` / `SEP_H` / `PAD_V` / `BORDER` 要与 `.panel` / `.mrow` / `.msep` 的实际尺寸保持一致，`.panel` 只固定上左右、高度随内容自适应。
 - `src/main/api.ts`：内部页 `/api/*` 路由（主题、设置、历史、书签、下载、扩展、同步、密码库、隐私、更新等）。
 - `src/main/store/*`：JSON 存储（settings / theme、history、bookmarks、downloads），写入有防抖，退出前 `flush()`。
 - `src/main/appearance.ts` + `src/shared/appearance.ts`：深浅模式解析与主进程落地。主进程把 `theme.appearance.mode`（`system` / `light` / `dark`）写给 `nativeTheme.themeSource`，渲染层按 `prefers-color-scheme` 解析当前深浅；窗口 / 标签底色与滚动条配色取解析后的颜色。
