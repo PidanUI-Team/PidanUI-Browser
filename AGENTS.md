@@ -77,6 +77,7 @@ pnpm icons          # 需要 ffmpeg；把 icons/ 大图生成 96×96 WebP 到 as
 - `electron-vite` 的 renderer 多入口 key 冲突会导致某个 HTML 不产出（见第 7 条）。
 - Vite 会把 Vue 模板里的静态 `src="/icon/..."` 当构建期资源解析，必须保持 `transformAssetUrls: false`。
 - 开发期 CSP 只允许 `http://localhost:5173` 与 `ws://localhost:5173`；改 dev server 端口要同步改 `electron.vite.config.ts` 与 `protocol.ts`。
+- 开发期 `pidan://<page>/` 代理 Vite 的 `/pages/<page>.html`，但 HTML 里的相对 `./main.ts` 会按外层地址解析成 `pidan://<page>/main.ts`；`protocol.ts` 必须把它映射到 `/pages/main.ts`，书签弹窗同理映射到 `/bookmark/main.ts`，否则 Vue 不会挂载。
 - `app.getAppPath()` 在开发期是项目根，打包后是 asar 根；`theme/`、`assets/`、`out/renderer` 都按它拼接，所以 `electron-builder.yml` 的 `files` 必须包含 `out/**/*`、`assets/**/*`、`theme/**/*`、`package.json`。
 - 透明窗口里外壳与网页是两个原生 View；外壳加载、网页加载完成和窗口显示时都要调用 `TabManager.raise()`，确保 `WebContentsView` 位于最上层。外壳 `.pageframe` 只画边框，不能用不透明底色遮住内容层。
 - `session.getAllExtensions()` 在 Electron 45 有弃用警告但功能正常；迁移到 `session.extensions.getAllExtensions()` 时注意 `loadExtension` / `removeExtension` 的返回结构。

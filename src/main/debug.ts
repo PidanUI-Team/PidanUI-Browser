@@ -7,22 +7,18 @@ export const enabled = !!process.env.PIDAN_DEBUG;
 export function logConsole(wc: WebContents | null | undefined, tag: string): void {
   if (!enabled || !wc) return;
   wc.on('console-message', (...args: unknown[]) => {
-    const d = args[1];
-    if (d && typeof d === 'object' && 'message' in d) {
-      const detail = d as {
+    // Electron 45 的 console-message 参数形状与旧版不同，统一用 JSON 打出来便于定位 CSP / 模块错误。
+    const detail = args[1];
+    if (detail && typeof detail === 'object' && 'message' in detail) {
+      const d = detail as {
         level?: string;
         message?: string;
         sourceId?: string;
         lineNumber?: number;
       };
-      console.log(
-        `[${tag}]`,
-        detail.level,
-        detail.message,
-        (detail.sourceId || '') + ':' + (detail.lineNumber || ''),
-      );
+      console.log(`[${tag}]`, d.level, d.message, (d.sourceId || '') + ':' + (d.lineNumber || ''));
     } else {
-      console.log(`[${tag}]`, args[2], (args[4] || '') + ':' + (args[3] || ''));
+      console.log(`[${tag}] console`, JSON.stringify(args.slice(1)));
     }
   });
   wc.on('preload-error', (_e, p, err) => {

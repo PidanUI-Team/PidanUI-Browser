@@ -193,9 +193,18 @@ async function boot(): Promise<void> {
               bounds: tabs.active.view.getBounds(),
             }),
           );
+          if (process.env.PIDAN_DEBUG && process.env.ELECTRON_RENDERER_URL) {
+            const diag = await Promise.race([
+              wc.executeJavaScript(
+                'fetch("./main.ts", { cache: "no-store" }).then(async (r) => r.status + " " + (r.headers.get("content-type") || "") + " " + (await r.text()).slice(0, 120))',
+              ),
+              new Promise((res) => setTimeout(() => res('FETCH-TIMEOUT'), 3000)),
+            ]);
+            console.log('[diag] main.ts', diag);
+          }
           const r = await Promise.race([
             wc.executeJavaScript(
-              'document.title + " || " + (document.body ? document.body.innerText.replace(/\\s+/g, " ").slice(0, 160) : "no-body")',
+              'document.title + " || " + (document.body ? document.body.innerText.replace(/\\s+/g, " ").slice(0, 160) : "no-body") + " || app=" + (document.getElementById("app")?.innerHTML.length ?? -1) + " scripts=" + document.scripts.length + " styles=" + document.styleSheets.length',
             ),
             new Promise((res) => setTimeout(() => res('EXEC-TIMEOUT'), 3000)),
           ]);

@@ -184,9 +184,20 @@ function makeHandler(api: ApiHandler) {
           if (appPage && PAGES.has(appPage[1]))
             return proxyDev(devUrl, `/pages/${appPage[1]}.html`);
         }
-        if (host === 'bookmark') return proxyDev(devUrl, '/bookmark/index.html');
-        if (PAGES.has(host) && (p === '/' || p === ''))
-          return proxyDev(devUrl, `/pages/${host}.html`);
+        // 书签弹窗是独立 HTML，外层地址是 pidan://bookmark/，
+        // 其相对 ./main.ts 会解析到 /main.ts，不能把该 host 的所有请求都返回 HTML。
+        if (host === 'bookmark') {
+          if (p === '/' || p === '' || p === '/index.html')
+            return proxyDev(devUrl, '/bookmark/index.html');
+          if (p === '/main.ts') return proxyDev(devUrl, '/bookmark/main.ts' + url.search);
+        }
+        if (PAGES.has(host)) {
+          if (p === '/' || p === '' || p === `/${host}.html`)
+            return proxyDev(devUrl, `/pages/${host}.html`);
+          // 内部页 HTML 的 ./main.ts 是按外层 pidan://<page>/ 解析的，
+          // 必须映射到 Vite root 下的 /pages/main.ts。
+          if (p === '/main.ts') return proxyDev(devUrl, '/pages/main.ts' + url.search);
+        }
         // Vite 模块、HMR、静态资源
         return proxyDev(devUrl, p + url.search);
       }
